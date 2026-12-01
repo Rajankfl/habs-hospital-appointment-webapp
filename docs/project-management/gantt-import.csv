@@ -1,0 +1,18 @@
+Task Name,Group,Start Date,End Date
+"Backlog, MoSCoW & story points",Sprint 0,2026-12-01,2026-12-01
+Requirements & stakeholders,Sprint 0,2026-12-01,2026-12-01
+"UML, architecture & DB design",Sprint 0,2026-12-01,2026-12-01
+"Repo & MERN skeleton, test plan",Sprint 0,2026-12-01,2026-12-01
+US-01 Registration & Login,Sprint 1,2026-12-02,2026-12-03
+US-02 Doctor Search & Profiles,Sprint 1,2026-12-02,2026-12-03
+US-03 Slot Availability Calendar,Sprint 1,2026-12-02,2026-12-03
+US-04 Book Appointment,Sprint 2,2026-12-04,2026-12-04
+US-05 Patient Dashboard,Sprint 2,2026-12-04,2026-12-04
+US-06 Reschedule / Cancel,Sprint 2,2026-12-04,2026-12-04
+US-07 Doctor Schedule & Daily List,Sprint 3,2026-12-05,2026-12-05
+US-08 Email Reminders,Sprint 3,2026-12-05,2026-12-05
+US-09 Admin Panel & Reports,Sprint 4,2026-12-06,2026-12-06
+US-10 Receptionist Walk-in,Sprint 4,2026-12-06,2026-12-06
+Deploy to AWS Lightsail,Sprint 4,2026-12-06,2026-12-06
+Usability testing (4 testers),Testing,2026-12-07,2026-12-07
+Final report & submission,Milestone,2026-12-07,2026-12-07
