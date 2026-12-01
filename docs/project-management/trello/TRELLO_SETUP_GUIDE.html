@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HABS Trello Setup Guide</title>
+<style>
+:root { --bg:#f5f7fb; --panel:#fff; --ink:#1d2433; --muted:#5b6475; --line:#e2e6ef; --accent:#0c66e4; --code:#f1f4f9;
+  --must:#e2483d; --should:#f08c00; --could:#d9a900; --wont:#8590a2; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14171d; --panel:#1d2129; --ink:#e6e9ef; --muted:#9aa3b2; --line:#2e3440;
+  --accent:#579dff; --code:#252a33; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background:linear-gradient(135deg,#0c66e4,#5e4db2); color:#fff; padding:36px 16px 28px; }
+header .in, main, nav .in { max-width:960px; margin:0 auto; }
+header h1 { margin:0 0 6px; font-size:28px; } header p { margin:0; opacity:.9; }
+nav { position:sticky; top:0; z-index:5; background:var(--panel); border-bottom:1px solid var(--line); }
+nav .in { display:flex; gap:6px; overflow-x:auto; padding:10px 16px; }
+nav a { white-space:nowrap; font-size:13px; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:99px; border:1px solid var(--line); }
+nav a:hover { color:var(--accent); border-color:var(--accent); }
+main { padding:24px 16px 80px; }
+main > p:first-of-type { font-size:17px; }
+main > h1 { display:none; }
+hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+.step { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 22px 14px; margin:20px 0; }
+.step h2 { font-size:20px; margin:16px 0 8px; color:var(--accent); scroll-margin-top:60px; }
+.card { background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:10px; padding:4px 20px 12px; margin:18px 0; }
+.card h3 { font-size:18px; margin:14px 0 8px; }
+table { border-collapse:collapse; width:100%; margin:10px 0 14px; font-size:14.5px; display:block; overflow-x:auto; }
+th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+th { background:var(--code); }
+td:first-child { color:var(--muted); white-space:nowrap; }
+code { background:var(--code); padding:1px 6px; border-radius:5px; font-size:13.5px; }
+.code { position:relative; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:13.5px; line-height:1.55; white-space:pre-wrap; }
+pre code { background:none; padding:0; }
+.copy { position:absolute; top:8px; right:8px; font:600 12px sans-serif; padding:5px 11px; border-radius:6px; border:1px solid var(--line);
+  background:var(--panel); color:var(--ink); cursor:pointer; }
+.copy:hover { border-color:var(--accent); color:var(--accent); }
+.copy.done { background:#1f845a; color:#fff; border-color:#1f845a; }
+.tag { display:inline-block; color:#fff; font-weight:700; font-size:12.5px; padding:1px 9px; border-radius:4px; }
+.must { background:var(--must); } .should { background:var(--should); } .could { background:var(--could); color:#1d2433; } .wont { background:var(--wont); }
+ol li, ul li { margin:4px 0; }
+</style></head>
+<body>
+<header><div class="in"><h1>Trello Board Setup Guide</h1><p>Hospital Appointment Booking System (HABS) · Scrum board · 10 user stories · 4 sprints · 1–7 Dec 2026</p></div></header>
+<nav><div class="in"><a href="#s0">1. Create the board and add the team</a><a href="#s1">2. Create the lists (left to right)</a><a href="#s2">3. Create the labels (open any card → Labels → Create a new label)</a><a href="#s3">4. Turn on story points</a><a href="#s4">5. Team Info list (3 cards)</a><a href="#s5">6. Product Backlog – add the 10 story cards</a><a href="#s6">7. Story card details</a><a href="#s7">8. Sprint 0 task cards (today's planning work)</a><a href="#s8">9. Sprint planning moves (do these today, in this order)</a><a href="#s9">10. During development (from Tue 02 Dec)</a><a href="#s10">11. Screenshots to take (save as PNG in this folder)</a></div></nav>
+<main><h1>Trello Board Setup Guide – Hospital Appointment Booking System (HABS)</h1>
+<p>The board follows Scrum: one <strong>Product Backlog</strong>, one backlog list per sprint, and a shared workflow
+(<strong>In Progress → Review / Testing → Done</strong>). Every user story card has a MoSCoW label, story points,
+an owner, a start and due date, acceptance criteria and a task checklist.</p>
+<p>Time needed: about 40 minutes. Rajan creates the board; Santosh and Aman join and do some of the card moves
+themselves, so all three names show in the activity log.</p>
+<hr />
+
+<section class="step"><h2 id="s0">1. Create the board and add the team</h2>
+<ol>
+<li>Go to trello.com → <strong>Create → Create board</strong>. Title: <strong>Hospital Appointment Booking System (HABS) – Scrum Board</strong>. Visibility: <strong>Workspace</strong> (or <strong>Public</strong> if the instructor needs a link).</li>
+<li>Click <strong>Share</strong> and invite <strong>Santosh Shrestha</strong> and <strong>Aman Shah</strong> by email. (Each needs a free Trello account. They must accept the invite before you can add them to cards.)</li>
+<li>Board menu (…) → <strong>About this board</strong> → description:
+   <code>Agile Scrum board for the HABS MERN web app. 10 user stories, 4 sprints, 1–7 Dec 2026. Team: Rajan Kafle (Scrum Master &amp; Lead Developer), Santosh Shrestha (Product Owner &amp; Front-end), Aman Shah (UI Designer &amp; QA).</code></li>
+</ol>
+</section>
+<section class="step"><h2 id="s1">2. Create the lists (left to right)</h2>
+<p><code>Team Info</code> · <code>Product Backlog</code> · <code>Sprint 1 Backlog</code> · <code>Sprint 2 Backlog</code> · <code>Sprint 3 Backlog</code> · <code>Sprint 4 Backlog</code> · <code>In Progress</code> · <code>Review / Testing</code> · <code>Done</code></p>
+</section>
+<section class="step"><h2 id="s2">3. Create the labels (open any card → Labels → Create a new label)</h2>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Colour</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Must</td>
+<td>red</td>
+<td>MoSCoW – must have</td>
+</tr>
+<tr>
+<td>Should</td>
+<td>orange</td>
+<td>MoSCoW – should have</td>
+</tr>
+<tr>
+<td>Could</td>
+<td>yellow</td>
+<td>MoSCoW – could have</td>
+</tr>
+<tr>
+<td>Won't</td>
+<td>grey</td>
+<td>MoSCoW – not in this release</td>
+</tr>
+<tr>
+<td>User Story</td>
+<td>green</td>
+<td>Story cards</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>sky blue</td>
+<td>Sprint 0 task cards</td>
+</tr>
+<tr>
+<td>Bug</td>
+<td>purple</td>
+<td>Problems found in testing</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="step"><h2 id="s3">4. Turn on story points</h2>
+<p>Board menu (…) → <strong>Power-Ups</strong> → add <strong>Custom Fields</strong> → create a <strong>Number</strong> field named <strong>Story Points</strong> and tick
+<em>Show field on front of card</em>. If Custom Fields is not available on your plan, the points are already in the card
+titles, e.g. "(8 pts)", so nothing is lost.</p>
+</section>
+<section class="step"><h2 id="s4">5. Team Info list (3 cards)</h2>
+<p><strong>Card 1: Team &amp; Roles.</strong> Paste this into the description:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Rajan Kafle – Scrum Master &amp; Lead Developer (full-stack, DevOps)
+Santosh Shrestha – Product Owner &amp; Front-end Developer
+Aman Shah – UI Designer &amp; QA Tester
+Usability testers: Rohit Thapa, Ashwani Rai, Sumit Khatri, Saurav Rana (7 Dec)
+</code></pre></div>
+<p><strong>Card 2: Definition of Done.</strong> Add a checklist named <code>Definition of Done</code> and paste these lines:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Code is on a feature branch and merged to main through a reviewed pull request
+All acceptance criteria on the Trello card are met and ticked
+Related test cases are run and pass
+Works on Chrome desktop and on a 360 px phone screen
+No secrets in the code; settings come from the .env file
+Card moved to Done by the Product Owner after the sprint review
+</code></pre></div>
+<p><strong>Card 3: Sprint Calendar.</strong> Paste this into the description:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Sprint 0: Tue 01 Dec – Plan the project: backlog, requirements, design diagrams, architecture, test plan and repository set-up.
+Sprint 1: Wed 02 Dec – Thu 03 Dec – Users can register, log in by role, search doctors and see free time slots.
+Sprint 2: Fri 04 Dec – Patients can book, view, reschedule and cancel appointments.
+Sprint 3: Sat 05 Dec – Doctors manage their schedule and patients receive email reminders.
+Sprint 4: Sun 06 Dec – Admin and receptionist tools are complete and the app is live on AWS Lightsail.
+Test day &amp; submission: Mon 07 Dec, 11:59 PM
+</code></pre></div>
+</section>
+<section class="step"><h2 id="s5">6. Product Backlog – add the 10 story cards</h2>
+<p>Paste these 10 lines into <strong>Add a card</strong> in <code>Product Backlog</code> (Trello creates one card per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>(8 pts) US-01 User Registration &amp; Login
+(3 pts) US-02 Doctor Search &amp; Profiles
+(3 pts) US-03 Slot Availability Calendar
+(8 pts) US-04 Book Appointment
+(3 pts) US-05 Patient Dashboard &amp; History
+(3 pts) US-06 Reschedule / Cancel Appointment
+(8 pts) US-07 Doctor Schedule &amp; Daily List
+(2 pts) US-08 Email Reminders &amp; Notifications
+(8 pts) US-09 Admin Panel &amp; Reports
+(3 pts) US-10 Receptionist Walk-in &amp; Check-in
+</code></pre></div>
+<p>Then open each card and fill it in from section 7.</p>
+</section>
+<section class="step"><h2 id="s6">7. Story card details</h2>
+</section>
+<section class="card"><h3>(8 pts) US-01 User Registration &amp; Login</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 1 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag must">Must</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Rajan Kafle</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Wed 02 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Thu 03 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to register and log in securely with my email and password so that I can book and manage my own appointments and every user sees only the pages for their role.
+
+Feature: F1 – User Registration &amp; Login
+Story points: 8 | Priority: Must | Sprint: Sprint 1
+Requirements: FR-01, FR-02, FR-03, FR-04
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given the registration form, when I submit name, phone, email and a password of 8+ characters with a letter and a number, then my account is created and I am logged in
+Given an email that is already registered, when I submit the form, then I see &quot;Email already in use&quot; and no account is created
+Given valid credentials, when I log in, then I receive a JWT session and land on the dashboard for my role (patient, doctor, receptionist or admin)
+Given 5 wrong passwords in a row, when I try again, then the account is locked for 15 minutes
+Given I am a patient, when I open an admin URL, then I get &quot;403 Not allowed&quot;
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-07 User model, bcrypt hashing, register/login API with JWT and lockout (RK, due Wed 02 Dec)
+T-08 Role-based route guard (API middleware + React protected routes) (RK, due Thu 03 Dec)
+T-09 Register and Login pages with form validation (SS, due Wed 02 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(3 pts) US-02 Doctor Search &amp; Profiles</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 1 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag must">Must</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Santosh Shrestha</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Wed 02 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Thu 03 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to search doctors by department, specialty or name and open their profile so that I can quickly find the right doctor.
+
+Feature: F2 – Doctor Search &amp; Profiles
+Story points: 3 | Priority: Must | Sprint: Sprint 1
+Requirements: FR-05, FR-06
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given the search page, when I choose a department or type a name, then matching active doctors are listed with photo, specialty, department and fee
+Given no doctor matches, when I search, then I see &quot;No doctors found&quot; and a clear-filters button
+Given a doctor card, when I click it, then the profile shows qualification, experience, bio and a Book button
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-10 Doctor and Department models with seed data (RK, due Wed 02 Dec)
+T-11 Doctor search API with filters (SS, due Wed 02 Dec)
+T-12 Search page, doctor cards and profile page (SS, due Thu 03 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(3 pts) US-03 Slot Availability Calendar</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 1 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag must">Must</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Aman Shah</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Wed 02 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Thu 03 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to see a doctor's free time slots on a calendar so that I can choose a time that suits me.
+
+Feature: F3 – Slot Availability Calendar
+Story points: 3 | Priority: Must | Sprint: Sprint 1
+Requirements: FR-07
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given a doctor profile, when I pick a date in the next 30 days, then free slots are shown as buttons
+Given a slot is booked, past, or on the doctor's leave day, then it is greyed out and cannot be clicked
+Given a phone screen 360 px wide, when I open the calendar, then it fits without side scrolling
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-13 Available-slots API (from schedule minus bookings) (RK, due Thu 03 Dec)
+T-14 Calendar and slot picker component (AS, due Thu 03 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(8 pts) US-04 Book Appointment</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 2 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag must">Must</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Rajan Kafle</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Fri 04 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Fri 04 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to book a free slot and get a confirmation so that I know my appointment is secured.
+
+Feature: F4 – Book Appointment
+Story points: 8 | Priority: Must | Sprint: Sprint 2
+Requirements: FR-08, FR-09, FR-10
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given a free slot, when I confirm with a reason for visit, then the appointment is saved with status Booked and a reference like HABS-20261204-0012
+Given two patients choose the same slot at the same time, when both confirm, then only one booking succeeds and the other sees &quot;Slot just taken&quot;
+Given I already have 3 upcoming appointments or one with this doctor that day, when I book, then the booking is refused with the reason
+Given a successful booking, then a confirmation email is sent and the slot disappears for other patients
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-15 Appointment model with unique index to stop double booking (RK, due Fri 04 Dec)
+T-16 Booking API: rules (max 3 upcoming, 1 per doctor/day), reference number (RK, due Fri 04 Dec)
+T-17 Booking confirmation page and confirmation email (RK, due Fri 04 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(3 pts) US-05 Patient Dashboard &amp; History</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 2 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag must">Must</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Santosh Shrestha</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Fri 04 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Fri 04 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to see my upcoming and past appointments on a dashboard so that I can keep track of my visits.
+
+Feature: F5 – Patient Dashboard &amp; History
+Story points: 3 | Priority: Must | Sprint: Sprint 2
+Requirements: FR-11
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given I am logged in as a patient, when I open My Appointments, then upcoming ones are shown first with date, time, doctor and status
+Given past appointments, then they are shown under a History tab with status Completed, Cancelled or No-show
+Given I have no appointments, then I see &quot;No appointments yet&quot; and a Book now button
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-18 My Appointments dashboard (Upcoming / History tabs) (SS, due Fri 04 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(3 pts) US-06 Reschedule / Cancel Appointment</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 2 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag should">Should</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Aman Shah</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Fri 04 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Fri 04 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to reschedule or cancel my appointment online so that I can change my plans without calling the hospital.
+
+Feature: F6 – Reschedule / Cancel Appointment
+Story points: 3 | Priority: Should | Sprint: Sprint 2
+Requirements: FR-12, FR-13
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given an appointment more than 2 hours away, when I cancel and confirm, then its status becomes Cancelled and the slot is free again
+Given an appointment more than 2 hours away, when I choose a new free slot, then the appointment moves and the old slot is released
+Given an appointment less than 2 hours away, then the Reschedule and Cancel buttons are disabled with a note to call the hospital
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-19 Reschedule and cancel buttons with 2-hour rule (AS, due Fri 04 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(8 pts) US-07 Doctor Schedule &amp; Daily List</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 3 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag should">Should</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Rajan Kafle</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Sat 05 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Sat 05 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a doctor, I want to set my working hours, slot length and leave days and see my daily list so that patients can only book when I am available and I know who is coming.
+
+Feature: F7 – Doctor Schedule &amp; Daily List
+Story points: 8 | Priority: Should | Sprint: Sprint 3
+Requirements: FR-14, FR-15, FR-16
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given the My Schedule page, when I set working days, start/end time and slot length (15/20/30 min), then the free slots are generated from these rules
+Given I add a leave date, then no slots are offered that day and patients already booked are notified by email
+Given today's list, when I mark a visit Completed or No-show, then its status is saved and shown to the patient
+Given I change hours that clash with existing bookings, then the system warns me and lists the affected appointments
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-20 Schedule model and API (working days, hours, slot length, leave) (RK, due Sat 05 Dec)
+T-21 Clash check and notify affected patients (RK, due Sat 05 Dec)
+T-22 Doctor My Schedule page and daily list with status buttons (RK, due Sat 05 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(2 pts) US-08 Email Reminders &amp; Notifications</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 3 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag should">Should</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Aman Shah</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Sat 05 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Sat 05 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a patient, I want to get email reminders and notices about my appointment so that I do not forget it or come when the doctor is away.
+
+Feature: F8 – Email Reminders &amp; Notifications
+Story points: 2 | Priority: Should | Sprint: Sprint 3
+Requirements: FR-17, FR-18
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given a booked appointment, when it is 24 hours away, then a reminder email is sent once
+Given my appointment is cancelled or moved by the hospital, then I get an email straight away
+Given each email sent, then it is logged with time and status so staff can check it
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-23 Nodemailer email templates and node-cron 24-hour reminder job (AS, due Sat 05 Dec)
+T-24 Notification log screen for staff (AS, due Sat 05 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(8 pts) US-09 Admin Panel &amp; Reports</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 4 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag could">Could</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Rajan Kafle</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Sun 06 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Sun 06 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a hospital admin, I want to manage departments, doctors and user accounts and see reports so that the system stays accurate and management can track performance.
+
+Feature: F9 – Admin Panel &amp; Reports
+Story points: 8 | Priority: Could | Sprint: Sprint 4
+Requirements: FR-19, FR-20, FR-21
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given the admin panel, when I add, edit or deactivate a department, doctor or user, then the change is saved and logged
+Given a deactivated doctor, then they no longer appear in patient search
+Given a date range, when I open Reports, then I see appointments per department, per doctor and the no-show rate as charts
+Given the report, when I click Export, then a CSV file downloads
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-25 Admin CRUD for departments, doctors and users (RK, due Sun 06 Dec)
+T-26 Reports API (aggregation), charts and CSV export (RK, due Sun 06 Dec)
+</code></pre></div>
+</section>
+<section class="card"><h3>(3 pts) US-10 Receptionist Walk-in &amp; Check-in</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td><strong>Sprint 4 Backlog</strong></td>
+</tr>
+<tr>
+<td>Labels</td>
+<td><span class="tag could">Could</span> + <strong>User Story</strong></td>
+</tr>
+<tr>
+<td>Member</td>
+<td><strong>Santosh Shrestha</strong></td>
+</tr>
+<tr>
+<td>Start date</td>
+<td>Sun 06 Dec 2026</td>
+</tr>
+<tr>
+<td>Due date</td>
+<td><strong>Sun 06 Dec 2026, 6:00 PM</strong></td>
+</tr>
+<tr>
+<td>Story Points (custom field)</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Description</strong> (paste):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>As a receptionist, I want to book for walk-in or phone patients and check patients in so that patients without internet access are also served.
+
+Feature: F10 – Receptionist Walk-in &amp; Check-in
+Story points: 3 | Priority: Could | Sprint: Sprint 4
+Requirements: FR-22, FR-23
+</code></pre></div>
+<p><strong>Checklist 1 – name it <code>Acceptance Criteria</code></strong> (paste all lines at once; Trello makes one item per line):</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Given the front-desk page, when I search a patient by phone or name, then I can select them or create a basic patient record
+Given a selected patient, when I book a free slot for them, then the booking is saved as booked by the receptionist
+Given today's appointments, when a patient arrives, then I mark them Checked-in and the doctor sees it on the daily list
+</code></pre></div>
+<p><strong>Checklist 2 – name it <code>Tasks</code></strong>:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>T-27 Front-desk page: patient search/create, book, check-in (SS, due Sun 06 Dec)
+</code></pre></div>
+</section>
+<section class="step"><h2 id="s7">8. Sprint 0 task cards (today's planning work)</h2>
+<p>Add these in <code>Done</code> with the <strong>Task</strong> label, the member and the due date shown (all done on Tue 01 Dec):</p>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Member</th>
+<th>Due</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-01 Create Trello board, lists, labels and story cards</td>
+<td>Aman Shah</td>
+<td>Tue 01 Dec</td>
+</tr>
+<tr>
+<td>T-02 Write and prioritise the product backlog (MoSCoW, story points)</td>
+<td>Santosh Shrestha</td>
+<td>Tue 01 Dec</td>
+</tr>
+<tr>
+<td>T-03 Requirements specification and stakeholder analysis</td>
+<td>Santosh Shrestha</td>
+<td>Tue 01 Dec</td>
+</tr>
+<tr>
+<td>T-04 System architecture, database design and UML diagrams (draw.io)</td>
+<td>Rajan Kafle</td>
+<td>Tue 01 Dec</td>
+</tr>
+<tr>
+<td>T-05 Create GitHub repo, MERN project skeleton and branch rules</td>
+<td>Rajan Kafle</td>
+<td>Tue 01 Dec</td>
+</tr>
+<tr>
+<td>T-06 Test plan, test cases and usability test plan</td>
+<td>Aman Shah</td>
+<td>Tue 01 Dec</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="step"><h2 id="s8">9. Sprint planning moves (do these today, in this order)</h2>
+<p>Sprint planning means pulling stories from the Product Backlog into the sprint lists. Doing it as real moves puts it in the activity log.
+1. <strong>Santosh</strong> (Product Owner) orders the Product Backlog: Must stories at the top, then Should, then Could.
+2. <strong>Rajan</strong> moves US-01, US-02, US-03 → <code>Sprint 1 Backlog</code>.
+3. <strong>Rajan</strong> moves US-04, US-05, US-06 → <code>Sprint 2 Backlog</code>.
+4. <strong>Santosh</strong> moves US-07, US-08 → <code>Sprint 3 Backlog</code>.
+5. <strong>Aman</strong> moves US-09, US-10 → <code>Sprint 4 Backlog</code>.
+6. Each member adds a comment on one of their own cards, e.g. Rajan on US-01: "Estimated 8 points in Planning Poker – JWT + lockout + role guard."</p>
+</section>
+<section class="step"><h2 id="s9">10. During development (from Tue 02 Dec)</h2>
+<ul>
+<li>When you start a story, drag it to <strong>In Progress</strong>. When the code is in a pull request, drag it to <strong>Review / Testing</strong>.</li>
+<li>Tick acceptance criteria as they pass. Santosh (Product Owner) moves a story to <strong>Done</strong> at the sprint review.</li>
+<li>Mark the due date complete when the card reaches Done.</li>
+<li>Link each card to its GitHub pull request: paste the PR link into a comment, or add the free <strong>GitHub</strong> Power-Up.</li>
+</ul>
+</section>
+<section class="step"><h2 id="s10">11. Screenshots to take (save as PNG in this folder)</h2>
+<table>
+<thead>
+<tr>
+<th>File name</th>
+<th>What to capture</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trello-board-sprint-planning.png</code></td>
+<td>Whole board after step 9</td>
+<td>Today</td>
+</tr>
+<tr>
+<td><code>trello-story-card.png</code></td>
+<td>US-04 card open: labels, member, dates, story points, both checklists</td>
+<td>Today</td>
+</tr>
+<tr>
+<td><code>trello-labels-moscow.png</code></td>
+<td>Labels panel with MoSCoW labels</td>
+<td>Today</td>
+</tr>
+<tr>
+<td><code>trello-activity.png</code></td>
+<td>Menu (…) → <strong>Activity</strong></td>
+<td>Today and at the end</td>
+</tr>
+<tr>
+<td><code>trello-board-sprint-N.png</code></td>
+<td>Board at the end of each sprint</td>
+<td>3, 4, 5, 6 Dec</td>
+</tr>
+<tr>
+<td><code>trello-board-final.png</code></td>
+<td>All stories in Done</td>
+<td>7 Dec</td>
+</tr>
+</tbody>
+</table>
+<p>Export at the end: Menu (…) → <strong>Print, export and share → Export as JSON</strong> → save as <code>trello-export.json</code> here.</p></section></main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = b.nextElementSibling.innerText.replace(/\n$/, '');
+  try { await navigator.clipboard.writeText(t); } catch (e) {
+    const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  b.textContent = 'Copied ✓'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+}));
+</script>
+</body></html>

@@ -13,7 +13,9 @@ themselves, so all three names show in the activity log.
 1. Go to trello.com → **Create → Create board**. Title: **Hospital Appointment Booking System (HABS) – Scrum Board**. Visibility: **Workspace** (or **Public** if the instructor needs a link).
 2. Click **Share** and invite **Santosh Shrestha** and **Aman Shah** by email. (Each needs a free Trello account. They must accept the invite before you can add them to cards.)
 3. Board menu (…) → **About this board** → description:
-   `Agile Scrum board for the HABS MERN web app. 10 user stories, 4 sprints, 1–7 Dec 2026. Team: Rajan Kafle (Scrum Master & Lead Developer), Santosh Shrestha (Product Owner & Front-end), Aman Shah (UI Designer & QA).`
+   ```
+   Agile Scrum board for the HABS MERN web app. 10 user stories, 4 sprints, 1–7 Dec 2026. Team: Rajan Kafle (Scrum Master & Lead Developer), Santosh Shrestha (Product Owner & Front-end), Aman Shah (UI Designer & QA).
+   ```
 
 ## 2. Create the lists (left to right)
 `Team Info` · `Product Backlog` · `Sprint 1 Backlog` · `Sprint 2 Backlog` · `Sprint 3 Backlog` · `Sprint 4 Backlog` · `In Progress` · `Review / Testing` · `Done`
@@ -35,31 +37,33 @@ Board menu (…) → **Power-Ups** → add **Custom Fields** → create a **Numb
 titles, e.g. "(8 pts)", so nothing is lost.
 
 ## 5. Team Info list (3 cards)
-- **Team & Roles** – description:
-  ```
-  Rajan Kafle – Scrum Master & Lead Developer (full-stack, DevOps)
-  Santosh Shrestha – Product Owner & Front-end Developer
-  Aman Shah – UI Designer & QA Tester
-  Usability testers: Rohit Thapa, Ashwani Rai, Sumit Khatri, Saurav Rana (7 Dec)
-  ```
-- **Definition of Done** – add a checklist named `Definition of Done` with these lines:
-  ```
-  Code is on a feature branch and merged to main through a reviewed pull request
+**Card 1: Team & Roles.** Paste this into the description:
+```
+Rajan Kafle – Scrum Master & Lead Developer (full-stack, DevOps)
+Santosh Shrestha – Product Owner & Front-end Developer
+Aman Shah – UI Designer & QA Tester
+Usability testers: Rohit Thapa, Ashwani Rai, Sumit Khatri, Saurav Rana (7 Dec)
+```
+
+**Card 2: Definition of Done.** Add a checklist named `Definition of Done` and paste these lines:
+```
+Code is on a feature branch and merged to main through a reviewed pull request
 All acceptance criteria on the Trello card are met and ticked
 Related test cases are run and pass
 Works on Chrome desktop and on a 360 px phone screen
 No secrets in the code; settings come from the .env file
 Card moved to Done by the Product Owner after the sprint review
-  ```
-- **Sprint Calendar** – description:
-  ```
-  Sprint 0: Tue 01 Dec – Plan the project: backlog, requirements, design diagrams, architecture, test plan and repository set-up.
+```
+
+**Card 3: Sprint Calendar.** Paste this into the description:
+```
+Sprint 0: Tue 01 Dec – Plan the project: backlog, requirements, design diagrams, architecture, test plan and repository set-up.
 Sprint 1: Wed 02 Dec – Thu 03 Dec – Users can register, log in by role, search doctors and see free time slots.
 Sprint 2: Fri 04 Dec – Patients can book, view, reschedule and cancel appointments.
 Sprint 3: Sat 05 Dec – Doctors manage their schedule and patients receive email reminders.
 Sprint 4: Sun 06 Dec – Admin and receptionist tools are complete and the app is live on AWS Lightsail.
-  Test day & submission: Mon 07 Dec, 11:59 PM
-  ```
+Test day & submission: Mon 07 Dec, 11:59 PM
+```
 
 ## 6. Product Backlog – add the 10 story cards
 Paste these 10 lines into **Add a card** in `Product Backlog` (Trello creates one card per line):
