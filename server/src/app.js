@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import departmentRoutes from './routes/departments.routes.js';
+import doctorRoutes from './routes/doctors.routes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -15,6 +17,8 @@ if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/doctors', doctorRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
