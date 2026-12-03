@@ -3,6 +3,7 @@ import { matchedData } from 'express-validator';
 import Department from '../models/Department.js';
 import Doctor from '../models/Doctor.js';
 import User from '../models/User.js';
+import { findDoctorSlots } from '../services/slots.service.js';
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -75,6 +76,23 @@ export async function getDoctor(req, res, next) {
     if (!doctor) return res.status(404).json({ message: 'Doctor not found' });
 
     res.json(doctor);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/doctors/:id/slots?date=YYYY-MM-DD
+// The date is already checked in doctors.routes.js (real date, within the next 30 days)
+export async function getDoctorSlots(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Doctor not found' });
+
+    const doctor = await Doctor.findOne({ _id: req.params.id, isActive: true }).select('_id');
+    if (!doctor) return res.status(404).json({ message: 'Doctor not found' });
+
+    const { date } = req.query;
+    const { slots, message } = await findDoctorSlots(doctor._id, date);
+    res.json({ date, slots, message });
   } catch (err) {
     next(err);
   }
