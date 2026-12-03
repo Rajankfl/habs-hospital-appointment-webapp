@@ -15,6 +15,7 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <Link to="/" className="text-lg font-bold text-sky-800">HABS</Link>
         <div className="flex items-center gap-4 text-sm">
+          <Link to="/doctors" className="text-slate-700 hover:text-sky-700">Find a doctor</Link>
           {user ? (
             <>
               <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
