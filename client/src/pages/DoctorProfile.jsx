@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../api/client';
 import DoctorPhoto from '../components/DoctorPhoto';
+import SlotPicker from '../components/SlotPicker';
 import { formatFee } from '../utils/format';
+import { formatDate } from '../utils/dates';
 
 export default function DoctorProfile() {
   const { id } = useParams();
   const [doctor, setDoctor] = useState(null);
   const [error, setError] = useState('');
+  const [selected, setSelected] = useState(null); // { date, time } of the chosen free slot
 
   useEffect(() => {
     api.get(`/doctors/${id}`)
@@ -60,10 +63,19 @@ export default function DoctorProfile() {
         </section>
       )}
 
-      <Link to={`/book/${doctor._id}`}
-        className="mt-8 inline-block w-full rounded bg-sky-700 px-6 py-3 text-center text-white hover:bg-sky-800 sm:w-auto">
-        Book appointment
-      </Link>
+      <SlotPicker doctorId={doctor._id} selected={selected} onSelect={setSelected} />
+
+      {selected ? (
+        <Link to={`/book/${doctor._id}?date=${selected.date}&time=${selected.time}`}
+          className="mt-6 inline-block w-full rounded bg-sky-700 px-6 py-3 text-center text-white hover:bg-sky-800 sm:w-auto">
+          Book {selected.time} on {formatDate(selected.date)}
+        </Link>
+      ) : (
+        <button type="button" disabled
+          className="mt-6 w-full cursor-not-allowed rounded bg-slate-300 px-6 py-3 text-white sm:w-auto">
+          Pick a free time to book
+        </button>
+      )}
     </main>
   );
 }
