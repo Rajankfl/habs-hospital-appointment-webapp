@@ -83,12 +83,12 @@ Requirements: Node.js 22+, a free MongoDB Atlas cluster.
 cd server
 cp .env.example .env      # fill in MONGODB_URI, JWT_SECRET, SMTP_*
 npm install
-npm run dev               # http://localhost:5000/api/health
+npm run dev               # http://localhost:5001/api/health
 
 # Web app (second terminal)
 cd client
 npm install
-npm run dev               # http://localhost:5173 (calls to /api go to port 5000)
+npm run dev               # http://localhost:5173 (calls to /api go to port 5001)
 ```
 
 ## Workflow
