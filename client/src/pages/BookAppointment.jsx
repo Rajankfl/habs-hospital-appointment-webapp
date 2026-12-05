@@ -61,14 +61,14 @@ export default function BookAppointment() {
   if (booking) {
     return (
       <main className="mx-auto max-w-xl px-4 pb-16 pt-10 sm:pt-14">
-        <p className="inline-flex items-center gap-2 rounded-full bg-juniper-tint px-3 py-1.5 text-sm font-semibold text-juniper">
+        <p className="inline-flex animate-pop items-center gap-2 rounded-full bg-juniper-tint px-3 py-1.5 text-sm font-semibold text-juniper">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8.5 3 3 7-7" /></svg>
           Appointment booked
         </p>
-        <h1 className="page-title mt-4">You're all set.</h1>
-        <p className="mt-2 text-[17px] text-ink-soft">A confirmation email is on its way. Show this token at the front desk.</p>
+        <h1 style={{ animationDelay: '80ms' }} className="page-title mt-4 animate-rise">You're all set.</h1>
+        <p style={{ animationDelay: '140ms' }} className="mt-2 animate-rise text-[17px] text-ink-soft">A confirmation email is on its way. Show this token at the front desk.</p>
 
-        <div className="mt-8">
+        <div style={{ animationDelay: '250ms' }} className="mt-8 animate-print">
           <Token reference={booking.reference} doctorName={booking.doctor.name} subtitle={booking.doctor.department}
             dateLabel={formatDate(booking.date)} time={booking.startTime} status={booking.status}>
             <p className="mt-5 border-t border-dashed border-line pt-4 text-sm text-ink-soft">
@@ -77,7 +77,7 @@ export default function BookAppointment() {
           </Token>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div style={{ animationDelay: '600ms' }} className="mt-8 flex animate-fade flex-wrap gap-3">
           <Link to="/my-appointments" className="btn btn-dark">Go to my appointments</Link>
           <Link to="/doctors" className="btn btn-outline">Find another doctor</Link>
         </div>
@@ -91,7 +91,7 @@ export default function BookAppointment() {
       <h1 className="page-title mt-4">Confirm your appointment</h1>
       <p className="mt-2 text-[17px] text-ink-soft">Check the details, tell the doctor why you're coming, and confirm.</p>
 
-      <section aria-label="Appointment details" className="card mt-7 overflow-hidden">
+      <section aria-label="Appointment details" className="card mt-7 animate-rise overflow-hidden">
         <div className="flex items-center gap-4 p-5">
           <DoctorPhoto name={doctor.user.name} photoUrl={doctor.photoUrl} department={doctor.department.name}
             size="h-14 w-14 rounded-xl text-xl" />
@@ -125,7 +125,7 @@ export default function BookAppointment() {
         </label>
 
         {error && (
-          <div role="alert" className="alert-error">
+          <div role="alert" className={`alert-error ${slotTaken ? 'animate-shake' : ''}`}>
             <p className="font-semibold">{error}</p>
             {slotTaken && (
               <>

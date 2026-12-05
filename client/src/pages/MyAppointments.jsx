@@ -4,6 +4,7 @@ import api from '../api/client';
 import SlotPicker from '../components/SlotPicker';
 import StatusBadge from '../components/StatusBadge';
 import { formatDate } from '../utils/dates';
+import { stagger } from '../utils/motion';
 
 // Reschedule / Cancel buttons for an upcoming appointment (US-06)
 function ChangeButtons({ appointment, onChanged }) {
@@ -20,7 +21,7 @@ function ChangeButtons({ appointment, onChanged }) {
           <button type="button" disabled className="btn btn-outline min-h-10 py-2 text-sm">Reschedule</button>
           <button type="button" disabled className="btn btn-outline min-h-10 py-2 text-sm">Cancel</button>
         </div>
-        <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-marigold-tint px-4 py-3 text-sm text-marigold-ink">
+        <p className="mt-3 flex animate-fade items-start gap-2.5 rounded-xl bg-marigold-tint px-4 py-3 text-sm text-marigold-ink">
           <svg aria-hidden="true" className="mt-px flex-none" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
           <span>Less than 2 hours to go, please call the hospital to change this appointment.</span>
         </p>
@@ -70,7 +71,7 @@ function ChangeButtons({ appointment, onChanged }) {
       {error && <p role="alert" className="alert-error mt-3">{error}</p>}
 
       {moving && (
-        <div className="mt-4 rounded-2xl bg-stone p-3 sm:p-4">
+        <div className="mt-4 animate-drop rounded-2xl bg-stone p-3 sm:p-4">
           <SlotPicker key={pickerKey} id={`move-${appointment._id}`} title="Pick a new time"
             doctorId={appointment.doctor._id} selected={selected} onSelect={setSelected} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -85,10 +86,10 @@ function ChangeButtons({ appointment, onChanged }) {
   );
 }
 
-function AppointmentRow({ appointment, showButtons, onChanged }) {
+function AppointmentRow({ appointment, showButtons, onChanged, style }) {
   const past = !showButtons;
   return (
-    <li className="card overflow-hidden">
+    <li style={style} className="card animate-rise overflow-hidden">
       <div className="flex">
         {/* time block, like the stub of a token */}
         <div className={`flex w-[104px] flex-none flex-col justify-center px-4 py-5 sm:w-32 ${past ? 'bg-stone-dark text-ink-soft' : 'bg-ink text-white'}`}>
@@ -160,7 +161,7 @@ export default function MyAppointments() {
       {notice && <p role="status" className="alert-success mt-6">{notice}</p>}
 
       {hasNone ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+        <div className="mt-8 animate-rise rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
           <p className="font-display text-2xl font-bold">No appointments yet</p>
           <p className="mt-1 text-ink-soft">Find a doctor and pick a free time, it takes about a minute.</p>
           <BookNow />
@@ -170,7 +171,7 @@ export default function MyAppointments() {
           <div role="tablist" aria-label="Appointments" className="mt-7 inline-flex gap-1 rounded-full border border-line bg-white p-1">
             {tabs.map(([key, label, count]) => (
               <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-                className={`flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${tab === key
+                className={`flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors duration-200 ${tab === key
                   ? 'bg-ink text-white'
                   : 'text-ink-soft hover:text-ink'}`}>
                 {label}
@@ -185,9 +186,9 @@ export default function MyAppointments() {
               {tab === 'upcoming' && <BookNow />}
             </div>
           ) : (
-            <ul className="mt-5 space-y-4">
-              {list.map((a) => (
-                <AppointmentRow key={a._id} appointment={a} showButtons={tab === 'upcoming'} onChanged={handleChanged} />
+            <ul key={tab} className="mt-5 space-y-4">
+              {list.map((a, i) => (
+                <AppointmentRow key={a._id} style={stagger(i, 60)} appointment={a} showButtons={tab === 'upcoming'} onChanged={handleChanged} />
               ))}
             </ul>
           )}

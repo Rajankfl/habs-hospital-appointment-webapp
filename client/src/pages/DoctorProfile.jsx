@@ -43,7 +43,7 @@ export default function DoctorProfile() {
 
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="card p-5 sm:p-7">
+          <section className="card animate-rise p-5 sm:p-7">
             <div className="flex items-center gap-4 sm:gap-5">
               <DoctorPhoto name={doctor.user.name} photoUrl={doctor.photoUrl} department={doctor.department.name}
                 size="h-16 w-16 rounded-2xl text-2xl sm:h-24 sm:w-24 sm:rounded-[22px] sm:text-3xl" />
@@ -81,12 +81,14 @@ export default function DoctorProfile() {
         </div>
 
         {/* "Your pick" panel beside the slots on big screens */}
-        <aside aria-label="Your pick" className="hidden rounded-[20px] bg-ink p-6 text-white lg:sticky lg:top-6 lg:block">
+        <aside aria-label="Your pick" aria-live="polite" style={{ animationDelay: '120ms' }} className="hidden animate-rise rounded-[20px] bg-ink p-6 text-white lg:sticky lg:top-6 lg:block">
           <p className="eyebrow text-[#c9cfdb]">Your pick</p>
           {selected ? (
             <>
-              <p className="mt-3 font-mono text-5xl font-semibold tracking-[-0.06em]">{selected.time}</p>
-              <p className="mt-1 text-[#e2e6ee]">{formatDate(selected.date)} · {doctor.user.name}</p>
+              <div key={selected.date + selected.time} className="animate-rise">
+                <p className="mt-3 font-mono text-5xl font-semibold tracking-[-0.06em]">{selected.time}</p>
+                <p className="mt-1 text-[#e2e6ee]">{formatDate(selected.date)} · {doctor.user.name}</p>
+              </div>
               <p className="mt-4 border-t border-dashed border-[#3a4766] pt-4 text-sm text-[#c9cfdb]">
                 Fee <span className="font-mono text-white">{formatFee(doctor.fee)}</span>, paid at the hospital
               </p>
@@ -103,11 +105,11 @@ export default function DoctorProfile() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <p className="min-w-0 text-sm text-ink-soft">
             {selected
-              ? <><b className="font-mono text-lg text-ink">{selected.time}</b> · {formatDate(selected.date)}</>
+              ? <span key={selected.date + selected.time} className="inline-block animate-rise"><b className="font-mono text-lg text-ink">{selected.time}</b> · {formatDate(selected.date)}</span>
               : 'Pick a free time'}
           </p>
           {selected
-            ? <Link to={bookLink} className="btn btn-primary flex-none">Book this time</Link>
+            ? <Link to={bookLink} className="btn btn-primary flex-none animate-pop">Book this time</Link>
             : <button type="button" disabled className="btn btn-dark flex-none">Book this time</button>}
         </div>
       </div>

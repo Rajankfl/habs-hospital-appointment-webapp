@@ -50,14 +50,14 @@ export default function Notifications() {
       {error && <p role="alert" className="alert-error mt-5">{error}</p>}
       {!list && !error && <p className="mt-6 text-ink-soft">Loading...</p>}
       {list && list.length === 0 && (
-        <div className="mt-6 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+        <div className="mt-6 animate-rise rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
           <p className="font-display text-xl font-bold">No emails yet</p>
           <p className="mt-1 text-ink-soft">Emails appear here when appointments are booked, moved or cancelled.</p>
         </div>
       )}
 
       {list && list.length > 0 && (
-        <div className="card mt-5 overflow-x-auto">
+        <div className="card mt-5 animate-rise overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-line bg-stone/60">
               <tr>
@@ -68,7 +68,7 @@ export default function Notifications() {
             </thead>
             <tbody className="divide-y divide-line">
               {list.map((n) => (
-                <tr key={n._id} className="hover:bg-stone/50">
+                <tr key={n._id} className="transition-colors hover:bg-stone/50">
                   <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px] text-ink-soft">{formatSentAt(n.sentAt)}</td>
                   <td className="px-4 py-3 font-semibold">{n.type}</td>
                   <td className="px-4 py-3 text-ink-soft">{n.to}</td>
