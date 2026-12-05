@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import { formatDate } from '../utils/dates';
+import { stagger } from '../utils/motion';
 
 // Doctor's list for today (US-07). Checked-in patients are highlighted.
 export default function DoctorToday() {
@@ -53,10 +54,10 @@ export default function DoctorToday() {
       <h1 className="page-title mt-1">Today's appointments</h1>
 
       <dl className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {boxes.map(([label, value, bg]) => (
-          <div key={label} className={`rounded-2xl border border-line p-4 ${bg}`}>
+        {boxes.map(([label, value, bg], i) => (
+          <div key={label} style={stagger(i, 60)} className={`animate-rise rounded-2xl border border-line p-4 ${bg}`}>
             <dt className="text-sm text-ink-soft">{label}</dt>
-            <dd className="mt-1 font-mono text-3xl font-semibold">{value}</dd>
+            <dd key={value} className="mt-1 animate-pop font-mono text-3xl font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
@@ -64,22 +65,28 @@ export default function DoctorToday() {
       {error && <p role="alert" className="alert-error mt-5">{error}</p>}
 
       {list.length === 0 ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+        <div className="mt-8 animate-rise rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
           <p className="font-display text-2xl font-bold">No appointments today</p>
           <p className="mt-1 text-ink-soft">New bookings show up here as soon as they are made.</p>
         </div>
       ) : (
         <ul className="mt-6 space-y-3">
-          {list.map((a) => {
+          {list.map((a, i) => {
             const open = a.status === 'Booked' || a.status === 'CheckedIn';
             const waiting = a.status === 'CheckedIn';
             return (
-              <li key={a._id}
-                className={`flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5 ${
+              <li key={a._id} style={stagger(i + 2, 50)}
+                className={`flex animate-rise flex-col gap-4 rounded-2xl border p-4 transition-colors duration-300 sm:flex-row sm:items-center sm:p-5 ${
                   waiting ? 'border-marigold bg-marigold-tint shadow-[inset_4px_0_0_var(--color-marigold)]' : 'border-line bg-white'}`}>
                 <p className={`font-mono text-[26px] font-semibold leading-none tracking-[-0.05em] sm:w-24 ${open ? '' : 'text-off-ink'}`}>{a.startTime}</p>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
+                    {waiting && (
+                      <span aria-hidden="true" className="relative flex h-2.5 w-2.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold opacity-70" />
+                        <span className="relative h-2.5 w-2.5 rounded-full bg-marigold" />
+                      </span>
+                    )}
                     <p className="font-display text-lg font-bold">{a.patient.name}</p>
                     <StatusBadge status={a.status} />
                   </div>

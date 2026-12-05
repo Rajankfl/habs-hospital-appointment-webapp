@@ -90,7 +90,7 @@ export default function DoctorSchedule() {
       <p className="mt-2 text-[17px] text-ink-soft">Patients can only book free slots inside these hours.</p>
 
       <form onSubmit={(e) => { e.preventDefault(); save(); }} className="mt-7 space-y-5" noValidate>
-        <section className="card space-y-6 p-5 sm:p-6">
+        <section className="card animate-rise space-y-6 p-5 sm:p-6">
           <fieldset>
             <legend className="label">Working days</legend>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ export default function DoctorSchedule() {
                 const on = form.workingDays.includes(day);
                 return (
                   <button key={name} type="button" aria-pressed={on} onClick={() => toggleDay(day)}
-                    className={`min-h-11 w-[52px] rounded-xl border-[1.5px] text-sm font-semibold ${
+                    className={`min-h-11 w-[52px] rounded-xl border-[1.5px] text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-95 ${
                       on ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink-soft hover:border-ink'}`}>
                     {name}
                   </button>
@@ -123,7 +123,7 @@ export default function DoctorSchedule() {
               <div className="mt-1.5 inline-flex rounded-[10px] border-[1.5px] border-line-strong bg-stone p-1">
                 {[15, 20, 30].map((m) => (
                   <button key={m} type="button" aria-pressed={form.slotMinutes === m} onClick={() => update({ slotMinutes: m })}
-                    className={`min-h-9 rounded-md px-3.5 text-sm font-semibold ${form.slotMinutes === m ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
+                    className={`min-h-9 rounded-md px-3.5 text-sm font-semibold transition-[color,background-color,box-shadow] duration-200 ${form.slotMinutes === m ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
                     {m} min
                   </button>
                 ))}
@@ -138,7 +138,7 @@ export default function DoctorSchedule() {
           </p>
         </section>
 
-        <section className="card p-5 sm:p-6">
+        <section style={{ animationDelay: '80ms' }} className="card animate-rise p-5 sm:p-6">
           <fieldset>
             <legend className="label">Leave days</legend>
             <p className="mt-0.5 text-sm text-ink-soft">No slots are shown on these days. Patients already booked get an email.</p>
@@ -152,10 +152,10 @@ export default function DoctorSchedule() {
             ) : (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {form.leaveDates.map((d) => (
-                  <li key={d} className="flex items-center gap-1 rounded-full bg-rhodo-tint py-1 pl-3.5 pr-1 text-sm font-semibold text-rhodo-dark">
+                  <li key={d} className="flex animate-pop items-center gap-1 rounded-full bg-rhodo-tint py-1 pl-3.5 pr-1 text-sm font-semibold text-rhodo-dark">
                     {formatDate(d)}
                     <button type="button" aria-label={`Remove ${d}`} onClick={() => update({ leaveDates: form.leaveDates.filter((x) => x !== d) })}
-                      className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white">×</button>
+                      className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white">×</button>
                   </li>
                 ))}
               </ul>
@@ -167,7 +167,7 @@ export default function DoctorSchedule() {
         {notice && <p role="status" className="alert-success">{notice}</p>}
 
         {clashes ? (
-          <div role="alert" className="rounded-2xl border-[1.5px] border-marigold bg-marigold-tint p-5">
+          <div role="alert" className="animate-drop rounded-2xl border-[1.5px] border-marigold bg-marigold-tint p-5">
             <p className="font-display text-lg font-bold">{clashes.length} booked appointment(s) clash with this schedule</p>
             <p className="mt-0.5 text-sm text-marigold-ink">If you continue they will be cancelled and the patients emailed.</p>
             <ul className="mt-3 divide-y divide-[#f0dca6] rounded-xl bg-white/70 text-sm">

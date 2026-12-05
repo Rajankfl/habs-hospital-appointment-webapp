@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../hooks/useAuth';
 import Token from '../components/Token';
+import { stagger } from '../utils/motion';
 
 const TINTS = ['bg-rhodo-tint', 'bg-marigold-tint', 'bg-indigo-tint', 'bg-juniper-tint'];
 
@@ -29,20 +30,23 @@ export default function Home() {
       <main>
         <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-14 px-4 pb-14 pt-12 sm:px-6 sm:pt-[72px]">
           <div className="min-w-0 flex-[1_1_480px]">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-rhodo-tint px-3 py-1.5 text-sm font-semibold text-rhodo-dark">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-rhodo" />
+            <p className="mb-5 inline-flex animate-rise items-center gap-2 rounded-full bg-rhodo-tint px-3 py-1.5 text-sm font-semibold text-rhodo-dark">
+              <span aria-hidden="true" className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rhodo opacity-50" />
+                <span className="relative h-2 w-2 rounded-full bg-rhodo" />
+              </span>
               Booking open for the next 30 days
             </p>
-            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[64px]">
+            <h1 style={stagger(1, 70)} className="animate-rise text-[44px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[64px]">
               See the right doctor, at a time that suits you.
             </h1>
-            <p className="mt-6 max-w-[520px] text-lg leading-relaxed text-ink-soft sm:text-[19px]">
+            <p style={stagger(2, 70)} className="mt-6 max-w-[520px] animate-rise text-lg leading-relaxed text-ink-soft sm:text-[19px]">
               Pick a department, choose a free slot and get your appointment token by email. No queue at the front desk, no phone calls.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/doctors" className="btn btn-primary px-6 py-4 text-[17px]">
+            <div style={stagger(3, 70)} className="mt-8 flex animate-rise flex-wrap gap-3">
+              <Link to="/doctors" className="group btn btn-primary px-6 py-4 text-[17px]">
                 Find a doctor
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h12m-5-5 5 5-5 5" /></svg>
+                <svg aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h12m-5-5 5 5-5 5" /></svg>
               </Link>
               {!user && (
                 <Link to="/login" className="btn border-[1.5px] border-ink px-6 py-4 text-[17px] text-ink hover:bg-white">I already have an account</Link>
@@ -51,7 +55,7 @@ export default function Home() {
           </div>
 
           <div className="flex min-w-0 flex-[1_1_340px] justify-center">
-            <div className="w-full max-w-[400px] -rotate-2">
+            <div className="w-full max-w-[400px] animate-settle">
               <Token reference="HABS-20261208-0012" doctorName="Dr. Anita Sharma" subtitle="Cardiology"
                 dateLabel="Tue, 8 Dec" time="09:20" />
             </div>
@@ -66,8 +70,8 @@ export default function Home() {
             </div>
             <div className="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
               {departments.map((d, i) => (
-                <Link key={d._id} to={`/doctors?department=${d._id}`}
-                  className="card flex flex-col gap-3.5 p-6 transition-colors hover:border-ink">
+                <Link key={d._id} to={`/doctors?department=${d._id}`} style={stagger(i)}
+                  className="card card-lift flex animate-rise flex-col gap-3.5 p-6 hover:border-ink">
                   <span aria-hidden="true" className={`flex h-12 w-12 items-center justify-center rounded-xl font-mono text-[15px] font-semibold ${TINTS[i % TINTS.length]}`}>
                     {d.name.slice(0, 3).toUpperCase()}
                   </span>

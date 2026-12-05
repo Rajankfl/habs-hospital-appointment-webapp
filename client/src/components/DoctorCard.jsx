@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import DoctorPhoto from './DoctorPhoto';
 import { formatFee } from '../utils/format';
 
-export default function DoctorCard({ doctor }) {
+export default function DoctorCard({ doctor, style }) {
   const profile = `/doctors/${doctor._id}`;
 
   return (
-    <article className="card flex flex-col overflow-hidden transition-colors hover:border-ink">
+    <article style={style} className="card card-lift flex animate-rise flex-col overflow-hidden hover:border-ink">
       <div className="flex items-start gap-4 p-[22px] pb-[18px]">
         <DoctorPhoto name={doctor.user.name} photoUrl={doctor.photoUrl} department={doctor.department.name} />
         <div className="min-w-0">

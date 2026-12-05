@@ -7,11 +7,11 @@ const POINTS = [
 
 export default function AuthPanel() {
   return (
-    <aside aria-label="Why an account" className="rounded-[20px] bg-ink p-8 text-white">
+    <aside aria-label="Why an account" style={{ animationDelay: '120ms' }} className="animate-rise rounded-[20px] bg-ink p-8 text-white">
       <p className="font-display text-2xl font-bold tracking-tight">One account for every visit</p>
       <ul className="mt-6 space-y-4">
         {POINTS.map((point, i) => (
-          <li key={point} className="flex gap-3.5">
+          <li key={point} style={{ animationDelay: `${250 + i * 80}ms` }} className="flex animate-rise gap-3.5">
             <span className="font-mono text-marigold">{String(i + 1).padStart(2, '0')}</span>
             <span className="leading-relaxed text-[#e2e6ee]">{point}</span>
           </li>
