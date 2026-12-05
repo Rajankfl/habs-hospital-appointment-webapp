@@ -9,6 +9,7 @@ import doctorRoutes from './routes/doctors.routes.js';
 import appointmentRoutes from './routes/appointments.routes.js';
 import scheduleRoutes from './routes/schedule.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/schedule', scheduleRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

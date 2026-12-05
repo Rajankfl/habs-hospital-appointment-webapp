@@ -19,13 +19,19 @@ function containsText(text) {
 export async function buildDoctorQuery({ department, specialty, q }) {
   const query = { isActive: true };
 
+  // doctors in a deactivated department are hidden too (US-09)
+  const activeDepartments = await Department.find({ isActive: true }).distinct('_id');
+  query.department = { $in: activeDepartments };
+
   if (department) {
+    let deptId = null; // unknown name -> no results
     if (mongoose.isValidObjectId(department)) {
-      query.department = department;
+      deptId = department;
     } else {
       const dept = await Department.findOne({ name: new RegExp(`^${escapeRegex(department)}$`, 'i') });
-      query.department = dept ? dept._id : null; // unknown name -> no results
+      if (dept) deptId = dept._id;
     }
+    query.department = activeDepartments.some((id) => id.equals(deptId)) ? deptId : null;
   }
 
   if (specialty) query.specialty = containsText(specialty);
