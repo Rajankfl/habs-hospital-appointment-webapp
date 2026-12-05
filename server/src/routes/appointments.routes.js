@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { bookAppointment } from '../controllers/appointments.controller.js';
+import { bookAppointment, myAppointments } from '../controllers/appointments.controller.js';
 import { auth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { isBookableDate } from '../services/slots.service.js';
@@ -30,6 +30,7 @@ const bookRules = [
     .withMessage('Reason can be at most 500 characters'),
 ];
 
+router.get('/me', auth, requireRole('patient'), myAppointments);
 router.post('/', auth, requireRole('patient'), bookRules, validate, bookAppointment);
 
 export default router;

@@ -70,7 +70,7 @@ export default function BookAppointment() {
             <div><dt className="inline font-medium">Status: </dt><dd className="inline">{booking.status}</dd></div>
           </dl>
         </div>
-        <Link to="/doctors" className="mt-6 inline-block text-sky-700 underline">Back to doctors</Link>
+        <Link to="/my-appointments" className="mt-6 inline-block text-sky-700 underline">Go to my appointments</Link>
       </main>
     );
   }
