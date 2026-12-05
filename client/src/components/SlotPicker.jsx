@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../api/client';
 import { addDays, todayString } from '../utils/dates';
 
@@ -25,6 +25,7 @@ export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots',
   const days = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
 
   const [date, setDate] = useState(today);
+  const stripRef = useRef(null); // the row of day buttons
   const [slots, setSlots] = useState(null); // null = still loading
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -52,6 +53,8 @@ export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots',
     const next = value || today;
     if (next === date) return;
     setDate(next);
+    // bring the chosen day into view in the sideways-scrolling row
+    stripRef.current?.children[days.indexOf(next)]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     setSlots(null); // show "Loading slots..." until the new date's slots arrive
     onSelect(null);
   }
@@ -68,14 +71,14 @@ export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots',
       </div>
 
       {/* next 30 days as buttons, scrolls sideways on small screens */}
-      <div role="group" aria-label="Day" className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2">
+      <div ref={stripRef} role="group" aria-label="Day" className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2">
         {days.map((d) => {
           const { weekday, day, month } = dayParts(d);
           const active = d === date;
           return (
             <button key={d} type="button" onClick={() => changeDate(d)} aria-pressed={active}
               aria-label={`${weekday} ${day} ${month}`}
-              className={`flex min-w-[58px] flex-none flex-col items-center rounded-xl border-[1.5px] px-2 py-2 ${
+              className={`flex min-w-[58px] flex-none flex-col items-center rounded-xl border-[1.5px] px-2 py-2 transition-colors duration-200 ${
                 active ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-ink'}`}>
               <span className={`text-xs ${active ? 'text-[#c9cfdb]' : 'text-muted'}`}>{d === today ? 'Today' : weekday}</span>
               <span className="font-mono text-lg font-semibold leading-tight">{day}</span>
@@ -92,21 +95,25 @@ export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots',
       </label>
 
       <div className="mt-5 border-t border-dashed border-line pt-5">
-        {slots === null && <p className="text-ink-soft">Loading slots...</p>}
+        {slots === null && (
+          <div aria-busy="true" aria-label="Loading slots" className="grid grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-6">
+            {Array.from({ length: 12 }, (_, i) => <div key={i} className="skeleton h-11 rounded-[10px]" />)}
+          </div>
+        )}
         {error && <p role="alert" className="alert-error">{error}</p>}
 
         {slots && !error && (
           <>
-            {message && <p className="rounded-xl bg-stone px-4 py-3 text-ink-soft">{message}</p>}
+            {message && <p className="animate-fade rounded-xl bg-stone px-4 py-3 text-ink-soft">{message}</p>}
 
             {slots.length > 0 && (
               <>
-                <div className="grid grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-6">
+                <div key={date} className="grid animate-fade grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-6">
                   {slots.map((slot) => {
                     const isFree = slot.status === 'free';
                     const isSelected = selected?.date === date && selected?.time === slot.time;
                     let style = 'border-ink bg-white text-ink hover:bg-stone';
-                    if (isSelected) style = 'border-marigold bg-marigold text-ink';
+                    if (isSelected) style = 'animate-pop border-marigold bg-marigold text-ink shadow-[0_6px_16px_-8px_rgba(244,181,40,0.9)]';
                     if (!isFree) style = 'cursor-not-allowed border-off bg-off text-off-ink line-through';
 
                     return (
@@ -114,7 +121,7 @@ export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots',
                         title={statusLabel[slot.status] || 'Free'}
                         aria-pressed={isSelected}
                         onClick={() => onSelect({ date, time: slot.time })}
-                        className={`min-h-11 rounded-[10px] border-[1.5px] px-2 py-2 font-mono text-[15px] font-semibold ${style}`}>
+                        className={`min-h-11 rounded-[10px] border-[1.5px] px-2 py-2 font-mono text-[15px] font-semibold transition-[color,background-color,border-color,transform] duration-150 enabled:active:scale-95 ${style}`}>
                         {slot.time}
                       </button>
                     );

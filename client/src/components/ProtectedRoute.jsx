@@ -14,7 +14,7 @@ export default function ProtectedRoute({ roles, children }) {
   if (roles && !roles.includes(user.role)) {
     return (
       <main className="mx-auto max-w-xl px-4 py-20 text-center">
-        <p className="font-mono text-6xl font-semibold tracking-[-0.06em] text-rhodo">403</p>
+        <p className="animate-pop font-mono text-6xl font-semibold tracking-[-0.06em] text-rhodo">403</p>
         <h1 className="page-title mt-3">Not allowed</h1>
         <p className="mt-2 text-[17px] text-ink-soft">Your account does not have access to this page.</p>
         <Link to="/dashboard" className="btn btn-dark mt-7">Go to my dashboard</Link>
