@@ -1,4 +1,4 @@
-// Demo data for US-02: departments and doctors.
+// Demo data: departments and doctors (US-02), doctor schedules, patients and a few bookings (US-03).
 // Run with: npm run seed   (safe to run more than once - it updates, never deletes)
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
@@ -6,8 +6,12 @@ import mongoose from 'mongoose';
 import Department from './models/Department.js';
 import Doctor from './models/Doctor.js';
 import User from './models/User.js';
+import Schedule from './models/Schedule.js';
+import Appointment from './models/Appointment.js';
+import { addDays, dayOfWeek, todayString } from './utils/dates.js';
 
 const DOCTOR_PASSWORD = 'Doctor123';
+const PATIENT_PASSWORD = 'Patient123';
 
 const departments = [
   { name: 'Cardiology', description: 'Heart and blood vessel care' },
@@ -47,6 +51,33 @@ const doctors = [
     bio: 'Currently not taking appointments.', isActive: false },
 ];
 
+// Working hours per doctor (by email). Days: 0 = Sunday ... 6 = Saturday.
+// Saturday is the weekly holiday, so most doctors work Sunday to Friday.
+const SUN_TO_FRI = [0, 1, 2, 3, 4, 5];
+const schedules = {
+  'anita.sharma@example.com': { workingDays: SUN_TO_FRI, startTime: '09:00', endTime: '13:00', slotMinutes: 20 },
+  'bikash.thapa@example.com': { workingDays: [0, 2, 4], startTime: '14:00', endTime: '17:00', slotMinutes: 30 },
+  'sunita.gurung@example.com': { workingDays: SUN_TO_FRI, startTime: '10:00', endTime: '16:00', slotMinutes: 15 },
+  'ramesh.adhikari@example.com': { workingDays: [1, 3, 5], startTime: '09:00', endTime: '12:00', slotMinutes: 20 },
+  'prakash.karki@example.com': { workingDays: [0, 1, 2, 3, 4], startTime: '11:00', endTime: '15:00', slotMinutes: 30 },
+  'meena.rai@example.com': { workingDays: SUN_TO_FRI, startTime: '15:00', endTime: '19:00', slotMinutes: 20 },
+  'hari.poudel@example.com': { workingDays: SUN_TO_FRI, startTime: '08:00', endTime: '12:00', slotMinutes: 15 },
+  'sita.basnet@example.com': { workingDays: [0, 1, 2, 3, 4, 5, 6], startTime: '13:00', endTime: '17:00', slotMinutes: 20 },
+  'kiran.shrestha@example.com': { workingDays: SUN_TO_FRI, startTime: '09:00', endTime: '12:00', slotMinutes: 30 },
+};
+
+const patients = [
+  { name: 'Ram Bahadur', email: 'ram.patient@example.com', phone: '9811111111' },
+  { name: 'Gita Thapa', email: 'gita.patient@example.com', phone: '9822222222' },
+];
+
+// First working day after today, so the demo bookings are always in the future
+function nextWorkingDay(workingDays) {
+  let date = addDays(todayString(), 1);
+  while (!workingDays.includes(dayOfWeek(date))) date = addDays(date, 1);
+  return date;
+}
+
 async function seed() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set in server/.env');
   await mongoose.connect(process.env.MONGODB_URI);
@@ -58,13 +89,14 @@ async function seed() {
   }
 
   const passwordHash = await bcrypt.hash(DOCTOR_PASSWORD, 10);
+  const doctorIds = {};
   for (const d of doctors) {
     const user = await User.findOneAndUpdate(
       { email: d.email },
       { name: d.name, email: d.email, phone: '9800000000', role: 'doctor', isActive: true, $setOnInsert: { passwordHash } },
       { upsert: true, returnDocument: 'after' },
     );
-    await Doctor.findOneAndUpdate(
+    const doctor = await Doctor.findOneAndUpdate(
       { user: user._id },
       {
         user: user._id,
@@ -78,10 +110,50 @@ async function seed() {
       },
       { upsert: true, returnDocument: 'after' },
     );
+    doctorIds[d.email] = doctor._id;
   }
 
-  console.log(`Seeded ${departments.length} departments and ${doctors.length} doctors (1 inactive).`);
-  console.log(`Doctor logins use the password: ${DOCTOR_PASSWORD}`);
+  // Schedules. Dr. Anita Sharma is on leave 3 days from today, to show a leave day.
+  for (const [email, hours] of Object.entries(schedules)) {
+    const leaveDates = email === 'anita.sharma@example.com' ? [addDays(todayString(), 3)] : [];
+    await Schedule.findOneAndUpdate(
+      { doctor: doctorIds[email] },
+      { doctor: doctorIds[email], ...hours, leaveDates },
+      { upsert: true, returnDocument: 'after' },
+    );
+  }
+
+  const patientHash = await bcrypt.hash(PATIENT_PASSWORD, 10);
+  const patientIds = [];
+  for (const p of patients) {
+    const user = await User.findOneAndUpdate(
+      { email: p.email },
+      { ...p, role: 'patient', isActive: true, $setOnInsert: { passwordHash: patientHash } },
+      { upsert: true, returnDocument: 'after' },
+    );
+    patientIds.push(user._id);
+  }
+
+  // Two bookings with Dr. Anita Sharma on her next working day, so booked slots show greyed out
+  await Appointment.init(); // makes sure the "no double booking" index exists
+  const anita = doctorIds['anita.sharma@example.com'];
+  const bookingDate = nextWorkingDay(schedules['anita.sharma@example.com'].workingDays);
+  const demoBookings = [
+    { patient: patientIds[0], startTime: '09:20', reason: 'Chest pain check-up' },
+    { patient: patientIds[1], startTime: '10:00', reason: 'Blood pressure follow-up' },
+  ];
+  for (const [i, b] of demoBookings.entries()) {
+    const reference = `HABS-${bookingDate.replaceAll('-', '')}-${String(9001 + i)}`;
+    await Appointment.findOneAndUpdate(
+      { doctor: anita, date: bookingDate, startTime: b.startTime, status: 'Booked' },
+      { ...b, reference, doctor: anita, date: bookingDate, status: 'Booked', bookedBy: b.patient },
+      { upsert: true, returnDocument: 'after' },
+    );
+  }
+
+  console.log(`Seeded ${departments.length} departments and ${doctors.length} doctors (1 inactive) with schedules.`);
+  console.log(`Seeded ${patients.length} patients and ${demoBookings.length} bookings with Dr. Anita Sharma on ${bookingDate}.`);
+  console.log(`Doctor logins use the password: ${DOCTOR_PASSWORD}, patient logins: ${PATIENT_PASSWORD}`);
 }
 
 seed()
