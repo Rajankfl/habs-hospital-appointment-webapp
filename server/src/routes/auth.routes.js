@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { register, login, me } from '../controllers/auth.controller.js';
 import { auth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { emailRule, passwordRule, phoneRule } from '../middleware/rules.js';
 
 const router = Router();
 
@@ -18,22 +19,13 @@ const loginLimiter = rateLimit({
 
 const registerRules = [
   body('name').trim().notEmpty().withMessage('Name is required'),
-  body('phone')
-    .trim()
-    .matches(/^\+?[0-9\s-]{7,15}$/)
-    .withMessage('Enter a valid phone number'),
-  body('email').trim().isEmail().withMessage('Enter a valid email').normalizeEmail({ gmail_remove_dots: false }),
-  body('password')
-    .isLength({ min: 8 })
-    .withMessage('Password must be at least 8 characters')
-    .matches(/[A-Za-z]/)
-    .withMessage('Password must contain a letter')
-    .matches(/[0-9]/)
-    .withMessage('Password must contain a number'),
+  phoneRule(),
+  emailRule(),
+  passwordRule(),
 ];
 
 const loginRules = [
-  body('email').trim().isEmail().withMessage('Enter a valid email').normalizeEmail({ gmail_remove_dots: false }),
+  emailRule(),
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
