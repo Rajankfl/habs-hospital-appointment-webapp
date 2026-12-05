@@ -58,3 +58,17 @@ export async function createAppointment(data) {
   }
   throw httpError(500, 'Could not create a booking reference, please try again');
 }
+
+// FR-11: splits a patient's appointments for the dashboard.
+// Upcoming = Booked or Checked-in from today on, soonest first.
+// History = everything else (Completed, Cancelled, No-show, or an old visit never marked), newest first.
+export function splitAppointments(appointments, now = new Date()) {
+  const today = todayString(now);
+  const byDateTime = (a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+  const isUpcoming = (a) => ['Booked', 'CheckedIn'].includes(a.status) && a.date >= today;
+
+  return {
+    upcoming: appointments.filter(isUpcoming).sort(byDateTime),
+    history: appointments.filter((a) => !isUpcoming(a)).sort((a, b) => byDateTime(b, a)),
+  };
+}
