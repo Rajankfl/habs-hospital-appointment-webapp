@@ -1,6 +1,13 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { bookAppointment, cancelAppointment, myAppointments, rescheduleAppointment } from '../controllers/appointments.controller.js';
+import {
+  bookAppointment,
+  cancelAppointment,
+  doctorToday,
+  myAppointments,
+  rescheduleAppointment,
+  updateStatus,
+} from '../controllers/appointments.controller.js';
 import { auth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { isBookableDate } from '../services/slots.service.js';
@@ -38,5 +45,10 @@ router.get('/me', auth, requireRole('patient'), myAppointments);
 router.post('/', auth, requireRole('patient'), bookRules, validate, bookAppointment);
 router.patch('/:id/cancel', auth, requireRole('patient'), cancelAppointment);
 router.patch('/:id/reschedule', auth, requireRole('patient'), dateTimeRules, validate, rescheduleAppointment);
+
+const statusRules = [body('status').isIn(['Completed', 'NoShow']).withMessage('Status must be Completed or NoShow')];
+
+router.get('/doctor/today', auth, requireRole('doctor'), doctorToday);
+router.patch('/:id/status', auth, requireRole('doctor'), statusRules, validate, updateStatus);
 
 export default router;
