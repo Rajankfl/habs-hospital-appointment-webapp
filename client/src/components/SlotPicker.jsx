@@ -19,7 +19,7 @@ function dayParts(dateString) {
 
 // Day buttons + slot buttons for one doctor (US-03).
 // Calls onSelect({ date, time }) when a free slot is clicked, and onSelect(null) when the date changes.
-export default function SlotPicker({ doctorId, selected, onSelect }) {
+export default function SlotPicker({ doctorId, selected, onSelect, id = 'slots', title = 'Choose a time' }) {
   const today = todayString();
   const lastDay = addDays(today, DAYS_AHEAD - 1);
   const days = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
@@ -59,9 +59,9 @@ export default function SlotPicker({ doctorId, selected, onSelect }) {
   const freeCount = slots ? slots.filter((slot) => slot.status === 'free').length : 0;
 
   return (
-    <section id="slots" aria-labelledby="slots-title" className="card scroll-mt-6 p-5 sm:p-6">
+    <section id={id} aria-labelledby={`${id}-title`} className="card scroll-mt-6 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="slots-title" className="text-2xl font-bold tracking-tight">Choose a time</h2>
+        <h2 id={`${id}-title`} className="text-2xl font-bold tracking-tight">{title}</h2>
         {slots && !error && slots.length > 0 && (
           <p className="text-sm text-ink-soft"><b className="text-ink">{freeCount}</b> free on this day</p>
         )}
