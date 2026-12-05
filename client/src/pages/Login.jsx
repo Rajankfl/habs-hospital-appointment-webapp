@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import AuthPanel from '../components/AuthPanel';
 
 export default function Login() {
   const { login } = useAuth();
@@ -29,30 +30,35 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold text-sky-800">Log in</h1>
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none" />
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">Password</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none" />
-        </label>
+    <main className="mx-auto flex max-w-5xl flex-wrap items-center gap-12 px-4 py-12 sm:px-6 sm:py-14">
+      <div className="min-w-0 flex-[1_1_360px]">
+        <h1 className="page-title">Welcome back</h1>
+        <p className="mt-2 text-[17px] text-ink-soft">Log in to book, see your tokens or change a visit.</p>
 
-        {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        <form onSubmit={handleSubmit} className="mt-7 space-y-[18px]" noValidate>
+          <label className="label">
+            Email
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="input" />
+          </label>
+          <label className="label">
+            Password
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className="input" />
+          </label>
 
-        <button type="submit" disabled={saving}
-          className="w-full rounded bg-sky-700 py-2 text-white hover:bg-sky-800 disabled:opacity-60">
-          {saving ? 'Logging in...' : 'Log in'}
-        </button>
-      </form>
-      <p className="mt-4 text-sm text-slate-600">
-        New here? <Link to="/register" className="text-sky-700 underline">Create an account</Link>
-      </p>
+          {error && <p role="alert" className="alert-error">{error}</p>}
+
+          <button type="submit" disabled={saving} className="btn btn-primary w-full py-4 text-[17px]">
+            {saving ? 'Logging in...' : 'Log in'}
+          </button>
+        </form>
+        <p className="mt-5 text-ink-soft">
+          New here? <Link to="/register" className="font-semibold text-rhodo hover:text-rhodo-dark">Create an account</Link>
+        </p>
+      </div>
+
+      <div className="min-w-0 flex-[1_1_320px]">
+        <AuthPanel />
+      </div>
     </main>
   );
 }
