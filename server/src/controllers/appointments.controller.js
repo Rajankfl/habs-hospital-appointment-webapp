@@ -12,7 +12,8 @@ import {
   splitAppointments,
 } from '../services/booking.service.js';
 import { sendMail } from '../services/mail.service.js';
-import { formatDateLong } from '../utils/dates.js';
+import { findMyDoctor } from './schedule.controller.js';
+import { formatDateLong, todayString } from '../utils/dates.js';
 
 function confirmationEmail(patient, doctor, appointment) {
   return {
@@ -194,6 +195,53 @@ export async function rescheduleAppointment(req, res, next) {
     }
 
     res.json({ message: 'Appointment moved', _id: appointment._id, date: appointment.date, startTime: appointment.startTime });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/appointments/doctor/today   (US-07)
+// The logged-in doctor's appointments for today, in time order
+export async function doctorToday(req, res, next) {
+  try {
+    const doctor = await findMyDoctor(req, res);
+    if (!doctor) return;
+
+    const date = todayString();
+    const appointments = await Appointment.find({ doctor: doctor._id, date })
+      .select('reference date startTime reason status patient')
+      .populate('patient', 'name phone')
+      .sort({ startTime: 1 })
+      .lean();
+
+    res.json({ date, appointments });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /api/appointments/:id/status  { status: 'Completed' | 'NoShow' }   (US-07)
+// A doctor marks a visit from today (or an earlier day) on their own list
+export async function updateStatus(req, res, next) {
+  try {
+    const doctor = await findMyDoctor(req, res);
+    if (!doctor) return;
+
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Appointment not found' });
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment || !appointment.doctor.equals(doctor._id)) {
+      return res.status(404).json({ message: 'Appointment not found' });
+    }
+    if (!['Booked', 'CheckedIn'].includes(appointment.status)) {
+      return res.status(400).json({ message: `This appointment is already ${appointment.status}` });
+    }
+    if (appointment.date > todayString()) {
+      return res.status(400).json({ message: 'You can only mark visits from today or earlier' });
+    }
+
+    appointment.status = req.body.status;
+    await appointment.save();
+    res.json({ _id: appointment._id, status: appointment.status });
   } catch (err) {
     next(err);
   }

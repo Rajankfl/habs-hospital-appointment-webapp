@@ -15,6 +15,8 @@ export default function Dashboard() {
 
   // A patient's dashboard is their appointments list (US-05)
   if (user.role === 'patient') return <Navigate to="/my-appointments" replace />;
+  // A doctor starts on today's list (US-07)
+  if (user.role === 'doctor') return <Navigate to="/doctor/today" replace />;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
