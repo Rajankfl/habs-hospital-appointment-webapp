@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 const TITLES = {
@@ -19,9 +19,21 @@ export default function Dashboard() {
   if (user.role === 'doctor') return <Navigate to="/doctor/today" replace />;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-sky-800">{TITLES[user.role]}</h1>
-      <p className="mt-2 text-slate-600">Welcome, {user.name}. You are logged in as <b>{user.role}</b>.</p>
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
+      <p className="eyebrow font-semibold">{TITLES[user.role]}</p>
+      <h1 className="page-title mt-1">Welcome, {user.name}</h1>
+      <p className="mt-2 text-[17px] text-ink-soft">You are logged in as <b className="text-ink">{user.role}</b>.</p>
+
+      <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        <Link to="/doctors" className="card flex flex-col gap-2 p-6 transition-colors hover:border-ink">
+          <span className="font-display text-xl font-bold">Find a doctor</span>
+          <span className="text-ink-soft">Search doctors and check their free times.</span>
+        </Link>
+        <Link to="/notifications" className="card flex flex-col gap-2 p-6 transition-colors hover:border-ink">
+          <span className="font-display text-xl font-bold">Email log</span>
+          <span className="text-ink-soft">See every confirmation, reminder and change notice.</span>
+        </Link>
+      </div>
     </main>
   );
 }

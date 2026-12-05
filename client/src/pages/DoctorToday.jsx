@@ -32,40 +32,68 @@ export default function DoctorToday() {
     }
   }
 
-  if (!data) return <p className="p-8 text-center text-slate-500">{error || 'Loading...'}</p>;
+  if (!data) {
+    return error
+      ? <main className="mx-auto max-w-3xl px-4 py-16"><p role="alert" className="alert-error">{error}</p></main>
+      : <p className="p-8 text-center text-ink-soft">Loading...</p>;
+  }
+
+  const list = data.appointments;
+  const count = (...statuses) => list.filter((a) => statuses.includes(a.status)).length;
+  const boxes = [
+    ['Visits today', list.length, 'bg-white'],
+    ['Waiting now', count('CheckedIn'), 'bg-marigold-tint'],
+    ['Done', count('Completed', 'NoShow'), 'bg-juniper-tint'],
+    ['Still to come', count('Booked'), 'bg-indigo-tint'],
+  ];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-sky-800">Today's appointments</h1>
-      <p className="mt-1 text-slate-600">{formatDate(data.date)}</p>
+    <main className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
+      <p className="eyebrow font-semibold">{formatDate(data.date)}</p>
+      <h1 className="page-title mt-1">Today's appointments</h1>
 
-      {error && <p className="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <dl className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {boxes.map(([label, value, bg]) => (
+          <div key={label} className={`rounded-2xl border border-line p-4 ${bg}`}>
+            <dt className="text-sm text-ink-soft">{label}</dt>
+            <dd className="mt-1 font-mono text-3xl font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
-      {data.appointments.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600">No appointments today</p>
+      {error && <p role="alert" className="alert-error mt-5">{error}</p>}
+
+      {list.length === 0 ? (
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+          <p className="font-display text-2xl font-bold">No appointments today</p>
+          <p className="mt-1 text-ink-soft">New bookings show up here as soon as they are made.</p>
+        </div>
       ) : (
         <ul className="mt-6 space-y-3">
-          {data.appointments.map((a) => {
+          {list.map((a) => {
             const open = a.status === 'Booked' || a.status === 'CheckedIn';
+            const waiting = a.status === 'CheckedIn';
             return (
               <li key={a._id}
-                className={`rounded-lg border p-4 ${a.status === 'CheckedIn' ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-slate-900">{a.startTime} · {a.patient.name}</p>
-                    <p className="text-sm text-slate-600">{a.reason}</p>
-                    <p className="text-xs text-slate-400">{a.patient.phone} · {a.reference}</p>
+                className={`flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5 ${
+                  waiting ? 'border-marigold bg-marigold-tint shadow-[inset_4px_0_0_var(--color-marigold)]' : 'border-line bg-white'}`}>
+                <p className={`font-mono text-[26px] font-semibold leading-none tracking-[-0.05em] sm:w-24 ${open ? '' : 'text-off-ink'}`}>{a.startTime}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-display text-lg font-bold">{a.patient.name}</p>
+                    <StatusBadge status={a.status} />
                   </div>
-                  <StatusBadge status={a.status} />
+                  <p className="mt-0.5 text-ink-soft">{a.reason}</p>
+                  <p className="mt-1 font-mono text-xs text-muted">{a.patient.phone} · {a.reference}</p>
                 </div>
                 {open && (
-                  <div className="mt-3 flex gap-2">
+                  <div className="flex flex-none gap-2">
                     <button type="button" onClick={() => mark(a._id, 'Completed')} disabled={savingId === a._id}
-                      className="rounded bg-green-700 px-3 py-1.5 text-sm text-white hover:bg-green-800 disabled:opacity-60">
+                      className="btn min-h-10 bg-juniper py-2 text-sm text-white hover:bg-juniper/90">
                       Completed
                     </button>
                     <button type="button" onClick={() => mark(a._id, 'NoShow')} disabled={savingId === a._id}
-                      className="rounded border border-red-600 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60">
+                      className="btn btn-danger min-h-10 py-2 text-sm">
                       No-show
                     </button>
                   </div>

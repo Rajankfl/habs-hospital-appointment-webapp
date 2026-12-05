@@ -3,8 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../api/client';
 import DoctorCard from '../components/DoctorCard';
 
-const inputClass = 'mt-1 w-full rounded border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none';
-
 export default function Doctors() {
   // Filters are kept in the URL (?department=&specialty=&q=) so a search can be shared or reloaded
   const [searchParams, setSearchParams] = useSearchParams();
@@ -49,52 +47,58 @@ export default function Doctors() {
   const hasFilters = searchParams.toString() !== '';
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-sky-800">Find a doctor</h1>
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
+      <h1 className="page-title">Find a doctor</h1>
+      <p className="mt-2 text-[17px] text-ink-soft">Search by name, or narrow down by department and specialty.</p>
 
-      <form onSubmit={handleSubmit} className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-4 sm:items-end">
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">Department</span>
-          <select value={department} onChange={(e) => applyFilters({ department: e.target.value })} className={inputClass}>
+      <form role="search" onSubmit={handleSubmit}
+        className="card mt-7 grid items-end gap-4 p-5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+        <label className="label">
+          Department
+          <select value={department} onChange={(e) => applyFilters({ department: e.target.value })} className="input">
             <option value="">All departments</option>
             {departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
           </select>
         </label>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">Specialty</span>
-          <input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder="e.g. Pediatrician" className={inputClass} />
+        <label className="label">
+          Specialty
+          <input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder="e.g. Pediatrician" className="input" />
         </label>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">Doctor name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sharma" className={inputClass} />
+        <label className="label">
+          Doctor's name
+          <input type="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sharma" className="input" />
         </label>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 rounded bg-sky-700 px-4 py-2 text-white hover:bg-sky-800">Search</button>
+          <button type="submit" className="btn btn-dark h-[50px] flex-1 rounded-[10px]">Search</button>
           {hasFilters && (
-            <button type="button" onClick={clearFilters} className="rounded border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white">
+            <button type="button" onClick={clearFilters} className="btn h-[50px] rounded-[10px] bg-stone px-4 text-ink hover:bg-stone-dark">
               Clear
             </button>
           )}
         </div>
       </form>
 
-      {error && <p className="mt-6 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="alert-error mt-6">{error}</p>}
 
-      {!error && doctors === null && <p className="mt-6 text-slate-500">Loading doctors...</p>}
+      {!error && doctors === null && <p className="mt-7 text-ink-soft">Loading doctors...</p>}
 
       {!error && doctors?.length === 0 && (
-        <div className="mt-10 text-center">
-          <p className="text-lg font-medium text-slate-700">No doctors found</p>
-          <button onClick={clearFilters} className="mt-3 rounded border border-sky-700 px-4 py-2 text-sky-700 hover:bg-sky-50">
-            Clear filters
-          </button>
+        <div className="mt-10 rounded-2xl border-2 border-dashed border-line-strong px-6 py-10 text-center">
+          <p className="font-display text-2xl font-bold">No doctors found</p>
+          <p className="mt-1 text-ink-soft">Try a shorter name or another department.</p>
+          <button type="button" onClick={clearFilters} className="btn btn-primary mt-5">Clear filters</button>
         </div>
       )}
 
       {!error && doctors?.length > 0 && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {doctors.map((doctor) => <DoctorCard key={doctor._id} doctor={doctor} />)}
-        </div>
+        <>
+          <p className="mb-4 mt-7 text-[15px] text-ink-soft">
+            <b className="text-ink">{doctors.length} {doctors.length === 1 ? 'doctor' : 'doctors'}</b> · sorted by name
+          </p>
+          <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+            {doctors.map((doctor) => <DoctorCard key={doctor._id} doctor={doctor} />)}
+          </div>
+        </>
       )}
     </main>
   );
