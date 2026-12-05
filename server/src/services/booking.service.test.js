@@ -1,7 +1,7 @@
 // Unit tests for the booking rules (US-04). Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkBookingRules, splitAppointments } from './booking.service.js';
+import { canChange, checkBookingRules, splitAppointments } from './booking.service.js';
 import { makeReference } from '../utils/reference.js';
 
 test('UT-10 a 4th upcoming appointment is refused', () => {
@@ -37,4 +37,16 @@ test('UT-15 splits appointments into upcoming (soonest first) and history (newes
   const { upcoming, history } = splitAppointments(list, now);
   assert.deepEqual(upcoming.map((a) => a.reference), ['C', 'A']);
   assert.deepEqual(history.map((a) => a.reference), ['D', 'B']);
+});
+
+test('UT-12 2-hour rule at the boundary', () => {
+  const appointment = { date: '2026-12-10', startTime: '14:00', status: 'Booked' };
+  assert.equal(canChange(appointment, new Date(2026, 11, 10, 11, 59)), true);
+  assert.equal(canChange(appointment, new Date(2026, 11, 10, 12, 0)), false);
+  assert.equal(canChange(appointment, new Date(2026, 11, 10, 12, 1)), false);
+});
+
+test('only Booked appointments can be changed', () => {
+  const appointment = { date: '2026-12-10', startTime: '14:00', status: 'Cancelled' };
+  assert.equal(canChange(appointment, new Date(2026, 11, 9, 9, 0)), false);
 });
