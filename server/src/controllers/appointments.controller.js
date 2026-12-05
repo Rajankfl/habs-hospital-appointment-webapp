@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
+import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
 import { findDoctorSlots } from '../services/slots.service.js';
-import { checkBookingRules, countUpcoming, createAppointment, hasBookingWithDoctorOnDay } from '../services/booking.service.js';
+import { checkBookingRules, countUpcoming, createAppointment, hasBookingWithDoctorOnDay, splitAppointments } from '../services/booking.service.js';
 import { sendMail } from '../services/mail.service.js';
 import { formatDateLong } from '../utils/dates.js';
 
@@ -75,6 +76,34 @@ export async function bookAppointment(req, res, next) {
       status: appointment.status,
       doctor: { _id: doctor._id, name: doctor.user.name, department: doctor.department.name },
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/appointments/me   (US-05)
+// Only the logged-in patient's own appointments, split into upcoming and history
+export async function myAppointments(req, res, next) {
+  try {
+    const appointments = await Appointment.find({ patient: req.user._id })
+      .select('reference date startTime reason status doctor')
+      .populate({ path: 'doctor', select: 'specialty user department', populate: [
+        { path: 'user', select: 'name' },
+        { path: 'department', select: 'name' },
+      ] })
+      .lean();
+
+    const list = appointments.map((a) => ({
+      _id: a._id,
+      reference: a.reference,
+      date: a.date,
+      startTime: a.startTime,
+      reason: a.reason,
+      status: a.status,
+      doctor: { _id: a.doctor._id, name: a.doctor.user.name, specialty: a.doctor.specialty, department: a.doctor.department.name },
+    }));
+
+    res.json(splitAppointments(list));
   } catch (err) {
     next(err);
   }

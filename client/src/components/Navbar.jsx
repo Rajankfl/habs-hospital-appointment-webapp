@@ -18,7 +18,11 @@ export default function Navbar() {
           <Link to="/doctors" className="text-slate-700 hover:text-sky-700">Find a doctor</Link>
           {user ? (
             <>
-              <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
+              {user.role === 'patient' ? (
+                <Link to="/my-appointments" className="text-slate-700 hover:text-sky-700">My appointments</Link>
+              ) : (
+                <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
+              )}
               <button onClick={handleLogout} className="text-slate-700 hover:text-sky-700">Log out</button>
             </>
           ) : (
