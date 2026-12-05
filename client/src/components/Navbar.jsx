@@ -1,48 +1,80 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import Logo from './Logo';
+
+// Links each role sees in the top bar
+const LINKS = {
+  guest: [['Find a doctor', '/doctors']],
+  patient: [['Find a doctor', '/doctors'], ['My appointments', '/my-appointments']],
+  doctor: [['Today', '/doctor/today'], ['My schedule', '/doctor/schedule']],
+  receptionist: [['Find a doctor', '/doctors'], ['Dashboard', '/dashboard'], ['Email log', '/notifications']],
+  admin: [['Find a doctor', '/doctors'], ['Dashboard', '/dashboard'], ['Email log', '/notifications']],
+};
+
+function initials(name = '') {
+  return name.replace(/^Dr\.?\s*/, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+}
+
+function linkClass({ isActive }) {
+  const base = 'block rounded-[10px] px-3.5 py-2.5 font-medium';
+  return isActive ? `${base} bg-stone text-ink shadow-[inset_0_-2px_0_var(--color-rhodo)]` : `${base} text-ink-soft hover:bg-stone hover:text-ink`;
+}
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false); // menu on small screens
+
+  const links = LINKS[user?.role] || LINKS.guest;
 
   function handleLogout() {
+    setOpen(false);
     logout();
     navigate('/login');
   }
 
   return (
-    <nav className="border-b bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link to="/" className="text-lg font-bold text-sky-800">HABS</Link>
-        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
-          <Link to="/doctors" className="text-slate-700 hover:text-sky-700">Find a doctor</Link>
+    <header className="border-b border-line bg-white">
+      <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-3 sm:px-6">
+        <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-ink">
+          <Logo />
+          <span className="font-display text-[22px] font-bold tracking-tight">HABS</span>
+          <span className="hidden border-l border-line pl-2.5 text-[13px] text-muted lg:inline">Hospital appointments</span>
+        </Link>
+
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="main-menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="flex h-11 w-11 items-center justify-center rounded-[10px] hover:bg-stone md:hidden">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {open ? <path d="M5 5l12 12M17 5L5 17" /> : <path d="M3 6h16M3 11h16M3 16h16" />}
+          </svg>
+        </button>
+
+        <div id="main-menu"
+          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-1 pb-2 pt-3 text-[15px] md:flex md:w-auto md:flex-row md:items-center md:pb-0 md:pt-0`}>
+          {links.map(([label, to]) => (
+            <NavLink key={to} to={to} onClick={() => setOpen(false)} className={linkClass}>{label}</NavLink>
+          ))}
+
           {user ? (
-            <>
-              {user.role === 'patient' && (
-                <Link to="/my-appointments" className="text-slate-700 hover:text-sky-700">My appointments</Link>
-              )}
-              {user.role === 'doctor' && (
-                <>
-                  <Link to="/doctor/today" className="text-slate-700 hover:text-sky-700">Today</Link>
-                  <Link to="/doctor/schedule" className="text-slate-700 hover:text-sky-700">My schedule</Link>
-                </>
-              )}
-              {(user.role === 'admin' || user.role === 'receptionist') && (
-                <>
-                  <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
-                  <Link to="/notifications" className="text-slate-700 hover:text-sky-700">Email log</Link>
-                </>
-              )}
-              <button onClick={handleLogout} className="text-slate-700 hover:text-sky-700">Log out</button>
-            </>
+            <div className="mt-2 flex items-center gap-3 border-t border-line pt-3 md:ml-3 md:mt-0 md:border-l md:border-t-0 md:pl-4 md:pt-0">
+              <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-marigold-tint text-[13px] font-semibold">
+                {initials(user.name)}
+              </span>
+              <span className="text-sm text-ink-soft md:hidden">{user.name}</span>
+              <button type="button" onClick={handleLogout} className="ml-auto rounded-[10px] px-2 py-2.5 font-medium text-ink-soft hover:text-ink md:ml-0">
+                Log out
+              </button>
+            </div>
           ) : (
-            <>
-              <Link to="/login" className="text-slate-700 hover:text-sky-700">Log in</Link>
-              <Link to="/register" className="rounded bg-sky-700 px-3 py-1.5 text-white hover:bg-sky-800">Register</Link>
-            </>
+            <div className="mt-2 flex gap-2 md:mt-0">
+              <NavLink to="/login" onClick={() => setOpen(false)} className={linkClass}>Log in</NavLink>
+              <Link to="/register" onClick={() => setOpen(false)} className="btn btn-dark min-h-0 rounded-[10px] px-4 py-2.5">Register</Link>
+            </div>
           )}
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }
