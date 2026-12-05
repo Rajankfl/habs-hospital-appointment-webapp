@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 const TITLES = {
@@ -11,6 +12,9 @@ const TITLES = {
 // the real content for each role is added in its own user story.
 export default function Dashboard() {
   const { user } = useAuth();
+
+  // A patient's dashboard is their appointments list (US-05)
+  if (user.role === 'patient') return <Navigate to="/my-appointments" replace />;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
