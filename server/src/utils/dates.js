@@ -54,3 +54,11 @@ export function nowInMinutes(now = new Date()) {
 export function formatDateLong(dateString) {
   return toDate(dateString).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+// Minutes from now until a date + time (negative if it has passed)
+export function minutesUntil(dateString, time, now = new Date()) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  const [hours, minutes] = time.split(':').map(Number);
+  const start = new Date(year, month - 1, day, hours, minutes);
+  return (start - now) / 60000;
+}

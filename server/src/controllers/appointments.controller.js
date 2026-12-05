@@ -2,7 +2,15 @@ import mongoose from 'mongoose';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
 import { findDoctorSlots } from '../services/slots.service.js';
-import { checkBookingRules, countUpcoming, createAppointment, hasBookingWithDoctorOnDay, splitAppointments } from '../services/booking.service.js';
+import {
+  canChange,
+  checkBookingRules,
+  countUpcoming,
+  createAppointment,
+  hasBookingWithDoctorOnDay,
+  isDuplicateKey,
+  splitAppointments,
+} from '../services/booking.service.js';
 import { sendMail } from '../services/mail.service.js';
 import { formatDateLong } from '../utils/dates.js';
 
@@ -100,10 +108,92 @@ export async function myAppointments(req, res, next) {
       startTime: a.startTime,
       reason: a.reason,
       status: a.status,
+      canChange: canChange(a), // false within 2 hours of the start -> buttons disabled (US-06)
       doctor: { _id: a.doctor._id, name: a.doctor.user.name, specialty: a.doctor.specialty, department: a.doctor.department.name },
     }));
 
     res.json(splitAppointments(list));
+  } catch (err) {
+    next(err);
+  }
+}
+
+const TOO_LATE = 'Less than 2 hours to go, please call the hospital to change this appointment';
+
+// Finds an appointment of the logged-in patient that can still be changed online.
+// Sends the error response and returns null if not.
+async function findChangeable(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(404).json({ message: 'Appointment not found' });
+    return null;
+  }
+  const appointment = await Appointment.findById(req.params.id);
+  // Someone else's appointment is treated as "not found"
+  if (!appointment || !appointment.patient.equals(req.user._id)) {
+    res.status(404).json({ message: 'Appointment not found' });
+    return null;
+  }
+  if (appointment.status !== 'Booked') {
+    res.status(400).json({ message: `This appointment is already ${appointment.status}` });
+    return null;
+  }
+  if (!canChange(appointment)) {
+    res.status(400).json({ message: TOO_LATE });
+    return null;
+  }
+  return appointment;
+}
+
+// PATCH /api/appointments/:id/cancel   (US-06)
+// Cancelled appointments are left out of the unique index, so the slot is free again
+export async function cancelAppointment(req, res, next) {
+  try {
+    const appointment = await findChangeable(req, res);
+    if (!appointment) return;
+
+    appointment.status = 'Cancelled';
+    await appointment.save();
+    res.json({ message: 'Appointment cancelled', _id: appointment._id, status: appointment.status });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /api/appointments/:id/reschedule  { date, startTime }   (US-06)
+// Moves the appointment to another free slot with the same doctor. The old slot is released
+// because the same record now has the new date and time.
+export async function rescheduleAppointment(req, res, next) {
+  try {
+    const appointment = await findChangeable(req, res);
+    if (!appointment) return;
+
+    const { date, startTime } = req.body;
+    if (date === appointment.date && startTime === appointment.startTime) {
+      return res.status(400).json({ message: 'Please pick a different time' });
+    }
+
+    const { slots } = await findDoctorSlots(appointment.doctor, date);
+    const slot = slots.find((s) => s.time === startTime);
+    if (!slot) return res.status(400).json({ message: 'The doctor is not available at this time' });
+    if (slot.status === 'past') return res.status(400).json({ message: 'This time has already passed' });
+    if (slot.status === 'booked') return res.status(409).json({ message: 'Slot just taken' });
+
+    // Still only 1 appointment with this doctor per day
+    if (await hasBookingWithDoctorOnDay(req.user._id, appointment.doctor, date, appointment._id)) {
+      return res.status(409).json({ message: 'You already have an appointment with this doctor on this day' });
+    }
+
+    appointment.date = date;
+    appointment.startTime = startTime;
+    try {
+      await appointment.save();
+    } catch (err) {
+      // Someone booked the new slot a moment before us
+      if (isDuplicateKey(err, 'startTime')) return res.status(409).json({ message: 'Slot just taken' });
+      throw err;
+    }
+
+    res.json({ message: 'Appointment moved', _id: appointment._id, date: appointment.date, startTime: appointment.startTime });
   } catch (err) {
     next(err);
   }
