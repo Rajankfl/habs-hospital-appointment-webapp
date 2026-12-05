@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { bookAppointment, myAppointments } from '../controllers/appointments.controller.js';
+import { bookAppointment, cancelAppointment, myAppointments, rescheduleAppointment } from '../controllers/appointments.controller.js';
 import { auth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { isBookableDate } from '../services/slots.service.js';
@@ -8,8 +8,7 @@ import { isValidDateString } from '../utils/dates.js';
 
 const router = Router();
 
-const bookRules = [
-  body('doctorId').isString().notEmpty().withMessage('Please choose a doctor'),
+const dateTimeRules = [
   body('date')
     .custom((value) => typeof value === 'string' && isValidDateString(value))
     .withMessage('date must be a real date in the format YYYY-MM-DD')
@@ -19,6 +18,11 @@ const bookRules = [
   body('startTime')
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
     .withMessage('startTime must be in the format HH:mm'),
+];
+
+const bookRules = [
+  body('doctorId').isString().notEmpty().withMessage('Please choose a doctor'),
+  ...dateTimeRules,
   body('reason')
     .isString()
     .withMessage('Please enter a reason for the visit')
@@ -32,5 +36,7 @@ const bookRules = [
 
 router.get('/me', auth, requireRole('patient'), myAppointments);
 router.post('/', auth, requireRole('patient'), bookRules, validate, bookAppointment);
+router.patch('/:id/cancel', auth, requireRole('patient'), cancelAppointment);
+router.patch('/:id/reschedule', auth, requireRole('patient'), dateTimeRules, validate, rescheduleAppointment);
 
 export default router;

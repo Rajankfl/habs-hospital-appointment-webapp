@@ -1,11 +1,12 @@
 import Appointment, { ACTIVE_STATUSES } from '../models/Appointment.js';
-import { minutesToTime, nowInMinutes, todayString } from '../utils/dates.js';
+import { minutesToTime, minutesUntil, nowInMinutes, todayString } from '../utils/dates.js';
 import { makeReference } from '../utils/reference.js';
 
 export const MAX_UPCOMING = 3;
+export const MIN_HOURS_TO_CHANGE = 2;
 
 // Error with an HTTP status, picked up by errorHandler
-function httpError(status, message) {
+export function httpError(status, message) {
   const err = new Error(message);
   err.status = status;
   return err;
@@ -32,12 +33,20 @@ export function countUpcoming(patientId, now = new Date()) {
   });
 }
 
-export async function hasBookingWithDoctorOnDay(patientId, doctorId, date) {
-  const found = await Appointment.exists({ patient: patientId, doctor: doctorId, date, status: { $in: ACTIVE_STATUSES } });
+// excludeId leaves out the appointment that is being moved (US-06)
+export async function hasBookingWithDoctorOnDay(patientId, doctorId, date, excludeId = null) {
+  const query = { patient: patientId, doctor: doctorId, date, status: { $in: ACTIVE_STATUSES } };
+  if (excludeId) query._id = { $ne: excludeId };
+  const found = await Appointment.exists(query);
   return Boolean(found);
 }
 
-function isDuplicateKey(err, field) {
+// FR-12: a booked appointment can be moved or cancelled online only if it starts more than 2 hours from now
+export function canChange(appointment, now = new Date()) {
+  return appointment.status === 'Booked' && minutesUntil(appointment.date, appointment.startTime, now) > MIN_HOURS_TO_CHANGE * 60;
+}
+
+export function isDuplicateKey(err, field) {
   return err.code === 11000 && Boolean(err.keyPattern?.[field]);
 }
 
