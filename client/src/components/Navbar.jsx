@@ -14,13 +14,20 @@ export default function Navbar() {
     <nav className="border-b bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <Link to="/" className="text-lg font-bold text-sky-800">HABS</Link>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
           <Link to="/doctors" className="text-slate-700 hover:text-sky-700">Find a doctor</Link>
           {user ? (
             <>
-              {user.role === 'patient' ? (
+              {user.role === 'patient' && (
                 <Link to="/my-appointments" className="text-slate-700 hover:text-sky-700">My appointments</Link>
-              ) : (
+              )}
+              {user.role === 'doctor' && (
+                <>
+                  <Link to="/doctor/today" className="text-slate-700 hover:text-sky-700">Today</Link>
+                  <Link to="/doctor/schedule" className="text-slate-700 hover:text-sky-700">My schedule</Link>
+                </>
+              )}
+              {(user.role === 'admin' || user.role === 'receptionist') && (
                 <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
               )}
               <button onClick={handleLogout} className="text-slate-700 hover:text-sky-700">Log out</button>
