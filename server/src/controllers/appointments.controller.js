@@ -11,31 +11,9 @@ import {
   isDuplicateKey,
   splitAppointments,
 } from '../services/booking.service.js';
-import { sendMail } from '../services/mail.service.js';
+import { notify } from '../services/notify.service.js';
 import { findMyDoctor } from './schedule.controller.js';
-import { formatDateLong, todayString } from '../utils/dates.js';
-
-function confirmationEmail(patient, doctor, appointment) {
-  return {
-    to: patient.email,
-    subject: `Appointment confirmed - ${appointment.reference}`,
-    text: [
-      `Dear ${patient.name},`,
-      '',
-      'Your appointment is booked.',
-      '',
-      `Reference: ${appointment.reference}`,
-      `Doctor: ${doctor.user.name} (${doctor.department.name})`,
-      `Date: ${formatDateLong(appointment.date)}`,
-      `Time: ${appointment.startTime}`,
-      `Reason: ${appointment.reason}`,
-      '',
-      'Please arrive 10 minutes early. To change or cancel, log in to HABS at least 2 hours before the appointment.',
-      '',
-      'HABS Hospital',
-    ].join('\n'),
-  };
-}
+import { todayString } from '../utils/dates.js';
 
 // POST /api/appointments  { doctorId, date, startTime, reason }   (US-04)
 // The body is already checked in appointments.routes.js
@@ -71,10 +49,9 @@ export async function bookAppointment(req, res, next) {
       bookedBy: patient._id,
     });
 
-    // The booking is saved even if the email fails, so we don't wait for it
-    sendMail(confirmationEmail(patient, doctor, appointment)).catch((err) =>
-      console.error(`Confirmation email for ${appointment.reference} failed:`, err.message),
-    );
+    // The booking is saved even if the email fails, so we don't wait for it.
+    // notify() logs the email in notifications as Sent or Failed (US-08).
+    notify('Confirmation', { ...appointment.toObject(), patient, doctor });
 
     res.status(201).json({
       _id: appointment._id,
