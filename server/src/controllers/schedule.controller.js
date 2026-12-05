@@ -1,39 +1,20 @@
 import Doctor from '../models/Doctor.js';
 import Schedule from '../models/Schedule.js';
 import { findClashes } from '../services/schedule.service.js';
-import { sendMail } from '../services/mail.service.js';
-import { formatDateLong, todayString } from '../utils/dates.js';
+import { notify } from '../services/notify.service.js';
+import { todayString } from '../utils/dates.js';
 
 const DEFAULT_SCHEDULE = { workingDays: [0, 1, 2, 3, 4, 5], startTime: '09:00', endTime: '13:00', slotMinutes: 20, leaveDates: [] };
 
 // The doctor profile of the logged-in doctor user
 export async function findMyDoctor(req, res) {
-  const doctor = await Doctor.findOne({ user: req.user._id }).populate('user', 'name');
+  const doctor = await Doctor.findOne({ user: req.user._id }).populate('user', 'name').populate('department', 'name');
   if (!doctor) res.status(404).json({ message: 'No doctor profile is linked to this account' });
   return doctor;
 }
 
 function pickSchedule(s) {
   return { workingDays: s.workingDays, startTime: s.startTime, endTime: s.endTime, slotMinutes: s.slotMinutes, leaveDates: s.leaveDates };
-}
-
-function cancelledEmail(appointment, doctorName) {
-  return {
-    to: appointment.patient.email,
-    subject: `Appointment cancelled - ${appointment.reference}`,
-    text: [
-      `Dear ${appointment.patient.name},`,
-      '',
-      `We are sorry, ${doctorName} is not available on ${formatDateLong(appointment.date)} at ${appointment.startTime},`,
-      'so your appointment has been cancelled.',
-      '',
-      `Reference: ${appointment.reference}`,
-      '',
-      'Please log in to HABS to book a new time, or call the hospital if you need help.',
-      '',
-      'HABS Hospital',
-    ].join('\n'),
-  };
 }
 
 // GET /api/schedule/me   (US-07)
@@ -89,9 +70,8 @@ export async function updateMySchedule(req, res, next) {
     for (const appointment of clashes) {
       appointment.status = 'Cancelled';
       await appointment.save();
-      sendMail(cancelledEmail(appointment, doctor.user.name)).catch((err) =>
-        console.error(`Cancel email for ${appointment.reference} failed:`, err.message),
-      );
+      // email straight away and log it (US-08)
+      notify('Cancelled', { ...appointment.toObject(), patient: appointment.patient, doctor });
     }
 
     res.json({ message: 'Schedule saved', schedule: newSchedule, cancelled: affected });
