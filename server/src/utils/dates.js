@@ -49,3 +49,8 @@ export function minutesToTime(totalMinutes) {
 export function nowInMinutes(now = new Date()) {
   return now.getHours() * 60 + now.getMinutes();
 }
+
+// '2026-12-10' -> 'Thursday, 10 December 2026' (used in emails)
+export function formatDateLong(dateString) {
+  return toDate(dateString).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
