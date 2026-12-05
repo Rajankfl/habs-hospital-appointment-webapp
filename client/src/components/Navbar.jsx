@@ -28,7 +28,10 @@ export default function Navbar() {
                 </>
               )}
               {(user.role === 'admin' || user.role === 'receptionist') && (
-                <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
+                <>
+                  <Link to="/dashboard" className="text-slate-700 hover:text-sky-700">Dashboard</Link>
+                  <Link to="/notifications" className="text-slate-700 hover:text-sky-700">Email log</Link>
+                </>
               )}
               <button onClick={handleLogout} className="text-slate-700 hover:text-sky-700">Log out</button>
             </>

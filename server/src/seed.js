@@ -1,4 +1,5 @@
-// Demo data: departments and doctors (US-02), doctor schedules, patients and a few bookings (US-03).
+// Demo data: departments and doctors (US-02), doctor schedules, patients and a few bookings (US-03),
+// admin and receptionist accounts (US-08).
 // Run with: npm run seed   (safe to run more than once - it updates, never deletes)
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
@@ -12,6 +13,7 @@ import { addDays, dayOfWeek, todayString } from './utils/dates.js';
 
 const DOCTOR_PASSWORD = 'Doctor123';
 const PATIENT_PASSWORD = 'Patient123';
+const STAFF_PASSWORD = 'Staff1234';
 
 const departments = [
   { name: 'Cardiology', description: 'Heart and blood vessel care' },
@@ -69,6 +71,12 @@ const schedules = {
 const patients = [
   { name: 'Ram Bahadur', email: 'ram.patient@example.com', phone: '9811111111' },
   { name: 'Gita Thapa', email: 'gita.patient@example.com', phone: '9822222222' },
+];
+
+// Hospital staff: they can see the email log (US-08); their own pages come in later stories
+const staff = [
+  { name: 'Admin User', email: 'admin@example.com', phone: '9800000010', role: 'admin' },
+  { name: 'Front Desk', email: 'reception@example.com', phone: '9800000011', role: 'receptionist' },
 ];
 
 // First working day after today, so the demo bookings are always in the future
@@ -134,6 +142,15 @@ async function seed() {
     patientIds.push(user._id);
   }
 
+  const staffHash = await bcrypt.hash(STAFF_PASSWORD, 10);
+  for (const st of staff) {
+    await User.findOneAndUpdate(
+      { email: st.email },
+      { ...st, isActive: true, $setOnInsert: { passwordHash: staffHash } },
+      { upsert: true },
+    );
+  }
+
   // Two bookings with Dr. Anita Sharma on her next working day, so booked slots show greyed out
   await Appointment.init(); // makes sure the "no double booking" index exists
   const anita = doctorIds['anita.sharma@example.com'];
@@ -153,7 +170,8 @@ async function seed() {
 
   console.log(`Seeded ${departments.length} departments and ${doctors.length} doctors (1 inactive) with schedules.`);
   console.log(`Seeded ${patients.length} patients and ${demoBookings.length} bookings with Dr. Anita Sharma on ${bookingDate}.`);
-  console.log(`Doctor logins use the password: ${DOCTOR_PASSWORD}, patient logins: ${PATIENT_PASSWORD}`);
+  console.log(`Seeded ${staff.length} staff accounts (admin@example.com, reception@example.com).`);
+  console.log(`Passwords - doctors: ${DOCTOR_PASSWORD}, patients: ${PATIENT_PASSWORD}, staff: ${STAFF_PASSWORD}`);
 }
 
 seed()
