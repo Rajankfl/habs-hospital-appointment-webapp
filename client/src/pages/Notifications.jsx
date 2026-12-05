@@ -21,57 +21,65 @@ export default function Notifications() {
       .catch((err) => setError(err.response?.data?.message || 'Could not load the email log'));
   }, [type, status]);
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-sky-800">Email log</h1>
-      <p className="mt-1 text-slate-600">Confirmations, reminders and change notices sent to patients (latest 200).</p>
+  const selectClass = 'mt-1.5 block rounded-[10px] border-[1.5px] border-line-strong bg-white px-3 py-2.5 font-normal text-ink focus:border-ink focus:outline-none';
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        <label className="text-sm text-slate-600">
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
+      <h1 className="page-title">Email log</h1>
+      <p className="mt-2 text-[17px] text-ink-soft">Confirmations, reminders and change notices sent to patients (latest 200).</p>
+
+      <div className="mt-7 flex flex-wrap items-end gap-4">
+        <label className="label">
           Type
-          <select value={type} onChange={(e) => setType(e.target.value)} className="ml-2 rounded border border-slate-300 px-2 py-1.5">
-            <option value="">All</option>
+          <select value={type} onChange={(e) => setType(e.target.value)} className={selectClass}>
+            <option value="">All types</option>
             {TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
-        <label className="text-sm text-slate-600">
+        <label className="label">
           Status
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="ml-2 rounded border border-slate-300 px-2 py-1.5">
-            <option value="">All</option>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={selectClass}>
+            <option value="">Sent and failed</option>
             <option>Sent</option>
             <option>Failed</option>
           </select>
         </label>
+        {list && <p className="pb-2.5 text-sm text-ink-soft"><b className="text-ink">{list.length}</b> emails</p>}
       </div>
 
-      {error && <p className="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {!list && !error && <p className="mt-6 text-slate-500">Loading...</p>}
-      {list && list.length === 0 && <p className="mt-6 text-slate-600">No emails yet</p>}
+      {error && <p role="alert" className="alert-error mt-5">{error}</p>}
+      {!list && !error && <p className="mt-6 text-ink-soft">Loading...</p>}
+      {list && list.length === 0 && (
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+          <p className="font-display text-xl font-bold">No emails yet</p>
+          <p className="mt-1 text-ink-soft">Emails appear here when appointments are booked, moved or cancelled.</p>
+        </div>
+      )}
 
       {list && list.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+        <div className="card mt-5 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="border-b border-line bg-stone/60">
               <tr>
-                <th className="px-3 py-2 font-medium">Sent at</th>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">To</th>
-                <th className="px-3 py-2 font-medium">Appointment</th>
-                <th className="px-3 py-2 font-medium">Status</th>
+                {['Sent at', 'Type', 'To', 'Appointment', 'Status'].map((h) => (
+                  <th key={h} scope="col" className="eyebrow px-4 py-3 font-semibold">{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {list.map((n) => (
-                <tr key={n._id}>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-700">{formatSentAt(n.sentAt)}</td>
-                  <td className="px-3 py-2 text-slate-700">{n.type}</td>
-                  <td className="px-3 py-2 text-slate-700">{n.to}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-700">
-                    {n.appointment ? `${n.appointment.reference} · ${formatDate(n.appointment.date)} ${n.appointment.startTime}` : '—'}
+                <tr key={n._id} className="hover:bg-stone/50">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px] text-ink-soft">{formatSentAt(n.sentAt)}</td>
+                  <td className="px-4 py-3 font-semibold">{n.type}</td>
+                  <td className="px-4 py-3 text-ink-soft">{n.to}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {n.appointment
+                      ? <><span className="font-mono text-[13px]">{n.appointment.reference}</span> <span className="text-ink-soft">· {formatDate(n.appointment.date)} {n.appointment.startTime}</span></>
+                      : '—'}
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-4 py-3">
                     <span title={n.error || ''}
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${n.status === 'Sent' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${n.status === 'Sent' ? 'bg-juniper-tint text-juniper' : 'bg-rhodo-tint text-rhodo-dark'}`}>
                       {n.status}
                     </span>
                   </td>
