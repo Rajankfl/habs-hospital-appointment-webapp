@@ -17,7 +17,7 @@ function initials(name = '') {
 }
 
 function linkClass({ isActive }) {
-  const base = 'block rounded-[10px] px-3.5 py-2.5 font-medium';
+  const base = 'block rounded-[10px] px-3.5 py-2.5 font-medium transition-[color,background-color,box-shadow] duration-200';
   return isActive ? `${base} bg-stone text-ink shadow-[inset_0_-2px_0_var(--color-rhodo)]` : `${base} text-ink-soft hover:bg-stone hover:text-ink`;
 }
 
@@ -52,7 +52,7 @@ export default function Navbar() {
         </button>
 
         <div id="main-menu"
-          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-1 pb-2 pt-3 text-[15px] md:flex md:w-auto md:flex-row md:items-center md:pb-0 md:pt-0`}>
+          className={`${open ? 'flex animate-drop md:animate-none' : 'hidden'} w-full flex-col gap-1 pb-2 pt-3 text-[15px] md:flex md:w-auto md:flex-row md:items-center md:pb-0 md:pt-0`}>
           {links.map(([label, to]) => (
             <NavLink key={to} to={to} onClick={() => setOpen(false)} className={linkClass}>{label}</NavLink>
           ))}

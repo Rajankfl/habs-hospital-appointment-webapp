@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api/client';
 import DoctorCard from '../components/DoctorCard';
+import { stagger } from '../utils/motion';
 
 export default function Doctors() {
   // Filters are kept in the URL (?department=&specialty=&q=) so a search can be shared or reloaded
@@ -80,10 +81,22 @@ export default function Doctors() {
 
       {error && <p role="alert" className="alert-error mt-6">{error}</p>}
 
-      {!error && doctors === null && <p className="mt-7 text-ink-soft">Loading doctors...</p>}
+      {!error && doctors === null && (
+        <div aria-busy="true" aria-label="Loading doctors" className="mt-[68px] grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card space-y-3 p-[22px]">
+              <div className="flex gap-4">
+                <div className="skeleton h-16 w-16 rounded-2xl" />
+                <div className="flex-1 space-y-2.5 pt-1"><div className="skeleton h-5 w-3/4" /><div className="skeleton h-4 w-1/2" /></div>
+              </div>
+              <div className="skeleton h-11 w-full" />
+            </div>
+          ))}
+        </div>
+      )}
 
       {!error && doctors?.length === 0 && (
-        <div className="mt-10 rounded-2xl border-2 border-dashed border-line-strong px-6 py-10 text-center">
+        <div className="mt-10 animate-rise rounded-2xl border-2 border-dashed border-line-strong px-6 py-10 text-center">
           <p className="font-display text-2xl font-bold">No doctors found</p>
           <p className="mt-1 text-ink-soft">Try a shorter name or another department.</p>
           <button type="button" onClick={clearFilters} className="btn btn-primary mt-5">Clear filters</button>
@@ -96,7 +109,7 @@ export default function Doctors() {
             <b className="text-ink">{doctors.length} {doctors.length === 1 ? 'doctor' : 'doctors'}</b> · sorted by name
           </p>
           <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-            {doctors.map((doctor) => <DoctorCard key={doctor._id} doctor={doctor} />)}
+            {doctors.map((doctor, i) => <DoctorCard key={doctor._id} doctor={doctor} style={stagger(i)} />)}
           </div>
         </>
       )}
