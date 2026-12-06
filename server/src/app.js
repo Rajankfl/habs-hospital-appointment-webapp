@@ -15,6 +15,10 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+// In production Nginx sits in front of the API. This makes req.ip the visitor's real IP
+// (from X-Forwarded-For), so the login rate limit counts each visitor separately.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
