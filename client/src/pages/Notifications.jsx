@@ -21,8 +21,6 @@ export default function Notifications() {
       .catch((err) => setError(err.response?.data?.message || 'Could not load the email log'));
   }, [type, status]);
 
-  const selectClass = 'mt-1.5 block rounded-[10px] border-[1.5px] border-line-strong bg-white px-3 py-2.5 font-normal text-ink focus:border-ink focus:outline-none';
-
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
       <h1 className="page-title">Email log</h1>
@@ -31,14 +29,14 @@ export default function Notifications() {
       <div className="mt-7 flex flex-wrap items-end gap-4">
         <label className="label">
           Type
-          <select value={type} onChange={(e) => setType(e.target.value)} className={selectClass}>
+          <select value={type} onChange={(e) => setType(e.target.value)} className="input w-auto py-2.5">
             <option value="">All types</option>
             {TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
         <label className="label">
           Status
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={selectClass}>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="input w-auto py-2.5">
             <option value="">Sent and failed</option>
             <option>Sent</option>
             <option>Failed</option>
