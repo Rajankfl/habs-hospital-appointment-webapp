@@ -48,7 +48,7 @@ export default function AdminUsers() {
   function open(user) {
     setEditing(user);
     setFormError('');
-    setForm(user._id ? { ...EMPTY, name: user.name, email: user.email, phone: user.phone, role: user.role } : EMPTY);
+    setForm(user._id ? { ...EMPTY, name: user.name, email: user.email || '', phone: user.phone, role: user.role } : EMPTY);
   }
 
   function change(field) {
@@ -141,7 +141,7 @@ export default function AdminUsers() {
                 return (
                   <tr key={u._id} style={stagger(i, 25)} className={`animate-fade transition-colors hover:bg-stone/50 ${u.isActive ? '' : 'text-ink-soft'}`}>
                     <td className="whitespace-nowrap px-4 py-3 pl-5 font-semibold">{u.name}{isMe && <span className="ml-2 text-xs font-normal text-muted">(you)</span>}</td>
-                    <td className="px-4 py-3 font-mono text-[13px]">{u.email}</td>
+                    <td className="px-4 py-3 font-mono text-[13px]">{u.email || <span className="font-sans text-muted">walk-in, no email</span>}</td>
                     <td className="px-4 py-3 font-mono text-[13px]">{u.phone}</td>
                     <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${ROLE_STYLE[u.role]}`}>{u.role}</span></td>
                     <td className="px-4 py-3"><ActiveBadge active={u.isActive} /></td>
