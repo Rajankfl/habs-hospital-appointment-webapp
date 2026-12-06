@@ -4,6 +4,7 @@ import {
   bookAppointment,
   cancelAppointment,
   doctorToday,
+  frontDeskToday,
   myAppointments,
   rescheduleAppointment,
   updateStatus,
@@ -29,6 +30,8 @@ const dateTimeRules = [
 
 const bookRules = [
   body('doctorId').isString().notEmpty().withMessage('Please choose a doctor'),
+  // only used when a receptionist books for a patient (US-10)
+  body('patientId').optional().isMongoId().withMessage('Please choose a patient'),
   ...dateTimeRules,
   body('reason')
     .isString()
@@ -42,13 +45,15 @@ const bookRules = [
 ];
 
 router.get('/me', auth, requireRole('patient'), myAppointments);
-router.post('/', auth, requireRole('patient'), bookRules, validate, bookAppointment);
+router.post('/', auth, requireRole('patient', 'receptionist'), bookRules, validate, bookAppointment);
 router.patch('/:id/cancel', auth, requireRole('patient'), cancelAppointment);
 router.patch('/:id/reschedule', auth, requireRole('patient'), dateTimeRules, validate, rescheduleAppointment);
 
-const statusRules = [body('status').isIn(['Completed', 'NoShow']).withMessage('Status must be Completed or NoShow')];
+// Doctor: Completed / NoShow (US-07). Receptionist: CheckedIn (US-10). The controller checks who may set what.
+const statusRules = [body('status').isIn(['CheckedIn', 'Completed', 'NoShow']).withMessage('Status must be CheckedIn, Completed or NoShow')];
 
 router.get('/doctor/today', auth, requireRole('doctor'), doctorToday);
-router.patch('/:id/status', auth, requireRole('doctor'), statusRules, validate, updateStatus);
+router.get('/today', auth, requireRole('receptionist'), frontDeskToday);
+router.patch('/:id/status', auth, requireRole('doctor', 'receptionist'), statusRules, validate, updateStatus);
 
 export default router;
