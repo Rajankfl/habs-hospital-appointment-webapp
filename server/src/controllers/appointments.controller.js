@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
+import User from '../models/User.js';
 import { findDoctorSlots } from '../services/slots.service.js';
 import {
   canChange,
@@ -16,11 +17,18 @@ import { findMyDoctor } from './schedule.controller.js';
 import { todayString } from '../utils/dates.js';
 
 // POST /api/appointments  { doctorId, date, startTime, reason }   (US-04)
+// A receptionist also sends patientId to book for a walk-in patient (US-10).
 // The body is already checked in appointments.routes.js
 export async function bookAppointment(req, res, next) {
   try {
-    const { doctorId, date, startTime, reason } = req.body;
-    const patient = req.user;
+    const { doctorId, date, startTime, reason, patientId } = req.body;
+
+    let patient = req.user;
+    if (req.user.role === 'receptionist') {
+      if (!patientId) return res.status(400).json({ message: 'Please choose a patient' });
+      patient = await User.findOne({ _id: patientId, role: 'patient', isActive: true });
+      if (!patient) return res.status(404).json({ message: 'Patient not found' });
+    }
 
     if (!mongoose.isValidObjectId(doctorId)) return res.status(404).json({ message: 'Doctor not found' });
     const doctor = await Doctor.findOne({ _id: doctorId, isActive: true }).populate('user', 'name').populate('department', 'name');
@@ -46,7 +54,7 @@ export async function bookAppointment(req, res, next) {
       date,
       startTime,
       reason,
-      bookedBy: patient._id,
+      bookedBy: req.user._id, // the receptionist, for a front-desk booking
     });
 
     // The booking is saved even if the email fails, so we don't wait for it.
@@ -61,6 +69,7 @@ export async function bookAppointment(req, res, next) {
       reason: appointment.reason,
       status: appointment.status,
       doctor: { _id: doctor._id, name: doctor.user.name, department: doctor.department.name },
+      patient: { _id: patient._id, name: patient.name },
     });
   } catch (err) {
     next(err);
@@ -197,10 +206,48 @@ export async function doctorToday(req, res, next) {
   }
 }
 
-// PATCH /api/appointments/:id/status  { status: 'Completed' | 'NoShow' }   (US-07)
-// A doctor marks a visit from today (or an earlier day) on their own list
+// GET /api/appointments/today   (US-10)
+// Every doctor's appointments for today, for the front desk check-in list
+export async function frontDeskToday(req, res, next) {
+  try {
+    const date = todayString();
+    const appointments = await Appointment.find({ date, status: { $ne: 'Cancelled' } })
+      .select('reference date startTime reason status patient doctor')
+      .populate('patient', 'name phone')
+      .populate({ path: 'doctor', select: 'user department', populate: [
+        { path: 'user', select: 'name' },
+        { path: 'department', select: 'name' },
+      ] })
+      .sort({ startTime: 1 })
+      .lean();
+
+    const list = appointments.map((a) => ({
+      _id: a._id,
+      reference: a.reference,
+      startTime: a.startTime,
+      reason: a.reason,
+      status: a.status,
+      patient: a.patient,
+      doctor: { _id: a.doctor._id, name: a.doctor.user.name, department: a.doctor.department.name },
+    }));
+    res.json({ date, appointments: list });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /api/appointments/:id/status  { status }
+// Doctor: Completed or NoShow on their own list, for today or an earlier day (US-07).
+// Receptionist: CheckedIn when a booked patient arrives today (US-10).
 export async function updateStatus(req, res, next) {
   try {
+    if (req.user.role === 'receptionist') return await checkIn(req, res);
+
+    const { status } = req.body;
+    if (!['Completed', 'NoShow'].includes(status)) {
+      return res.status(400).json({ message: 'Status must be Completed or NoShow' });
+    }
+
     const doctor = await findMyDoctor(req, res);
     if (!doctor) return;
 
@@ -216,10 +263,31 @@ export async function updateStatus(req, res, next) {
       return res.status(400).json({ message: 'You can only mark visits from today or earlier' });
     }
 
-    appointment.status = req.body.status;
+    appointment.status = status;
     await appointment.save();
     res.json({ _id: appointment._id, status: appointment.status });
   } catch (err) {
     next(err);
   }
+}
+
+// Receptionist marks a patient as arrived. The doctor's daily list then shows them as Checked in.
+async function checkIn(req, res) {
+  if (req.body.status !== 'CheckedIn') {
+    return res.status(403).json({ message: 'The front desk can only check patients in' });
+  }
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Appointment not found' });
+
+  const appointment = await Appointment.findById(req.params.id);
+  if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
+  if (appointment.status !== 'Booked') {
+    return res.status(400).json({ message: `This appointment is already ${appointment.status}` });
+  }
+  if (appointment.date !== todayString()) {
+    return res.status(400).json({ message: 'Patients can only be checked in on the day of the appointment' });
+  }
+
+  appointment.status = 'CheckedIn';
+  await appointment.save();
+  res.json({ _id: appointment._id, status: appointment.status });
 }

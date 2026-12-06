@@ -35,7 +35,8 @@ export async function login(req, res, next) {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    if (!user) return res.status(401).json({ message: 'Wrong email or password' });
+    // walk-in patients added at the front desk have no password and can't log in
+    if (!user || !user.passwordHash) return res.status(401).json({ message: 'Wrong email or password' });
 
     if (user.lockUntil && user.lockUntil > new Date()) {
       const minutesLeft = Math.ceil((user.lockUntil - new Date()) / 60000);

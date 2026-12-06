@@ -38,8 +38,11 @@ const templates = {
 // Sends one email to the patient and logs it in notifications as Sent or Failed.
 // Never throws, so a mail problem can't break a booking. Returns true if it was sent.
 export async function notify(type, appointment) {
-  const { subject, lines } = templates[type](appointment);
   const to = appointment.patient.email;
+  // a walk-in patient may have no email (US-10) - nothing to send
+  if (!to) return false;
+
+  const { subject, lines } = templates[type](appointment);
   const text = [`Dear ${appointment.patient.name},`, '', ...lines, '', 'HABS Hospital'].join('\n');
 
   let status = 'Sent';
