@@ -7,3 +7,6 @@ dist/
 .DS_Store
 .vscode/
 ~$*
+
+# project documents are kept outside the repo
+docs/
