@@ -153,7 +153,6 @@ export default function WalkInBooking() {
   }
 
   const doctor = doctors.find((d) => d._id === doctorId);
-  const selectClass = 'mt-1.5 block w-full rounded-[10px] border-[1.5px] border-line-strong bg-white px-3 py-3 font-normal text-ink focus:border-ink focus:outline-none';
 
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 pb-16 pt-8 sm:px-6">
@@ -229,7 +228,7 @@ export default function WalkInBooking() {
         <Step number="2" title="Doctor and time" done={!!slot}>
           <label className="label">
             Doctor
-            <select value={doctorId} onChange={(e) => changeDoctor(e.target.value)} className={selectClass}>
+            <select value={doctorId} onChange={(e) => changeDoctor(e.target.value)} className="input">
               <option value="">Choose a doctor</option>
               {doctors.map((d) => (
                 <option key={d._id} value={d._id}>{d.user.name} – {d.specialty} ({d.department.name})</option>
