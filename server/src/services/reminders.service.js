@@ -42,6 +42,8 @@ export async function runReminders(now = new Date()) {
       const appointment = await Appointment.findById(_id)
         .populate('patient', 'name email')
         .populate({ path: 'doctor', populate: [{ path: 'user', select: 'name' }, { path: 'department', select: 'name' }] });
+      // walk-in patient with no email (US-10): nothing to send, and don't try again next hour
+      if (!appointment.patient.email) continue;
       ok = await notify('Reminder', appointment);
     } catch (err) {
       console.error(`Reminder for appointment ${_id} failed:`, err.message);

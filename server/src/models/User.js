@@ -5,9 +5,11 @@ export const ROLES = ['patient', 'doctor', 'receptionist', 'admin'];
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // email and password can be empty for a walk-in patient added at the front desk (US-10).
+    // Such a patient can't log in, but the receptionist can book for them.
+    email: { type: String, lowercase: true, trim: true },
     phone: { type: String, required: true, trim: true },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String },
     role: { type: String, enum: ROLES, default: 'patient' },
     isActive: { type: Boolean, default: true },
     failedLogins: { type: Number, default: 0 },
@@ -15,6 +17,9 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+// Email must be unique, but only when there is one (walk-in patients may have none)
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } });
 
 // Only the fields that are safe to send to the browser
 userSchema.methods.toPublic = function () {
