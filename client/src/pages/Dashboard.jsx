@@ -19,6 +19,8 @@ export default function Dashboard() {
   if (user.role === 'doctor') return <Navigate to="/doctor/today" replace />;
   // An admin starts on the admin panel (US-09)
   if (user.role === 'admin') return <Navigate to="/admin/reports" replace />;
+  // A receptionist starts on the front desk check-in list (US-10)
+  if (user.role === 'receptionist') return <Navigate to="/front-desk" replace />;
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">

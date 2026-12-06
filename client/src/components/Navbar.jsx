@@ -8,7 +8,7 @@ const LINKS = {
   guest: [['Find a doctor', '/doctors']],
   patient: [['Find a doctor', '/doctors'], ['My appointments', '/my-appointments']],
   doctor: [['Today', '/doctor/today'], ['My schedule', '/doctor/schedule']],
-  receptionist: [['Find a doctor', '/doctors'], ['Dashboard', '/dashboard'], ['Email log', '/notifications']],
+  receptionist: [['Check-in', '/front-desk'], ['Book walk-in', '/front-desk/book'], ['Find a doctor', '/doctors'], ['Email log', '/notifications']],
   admin: [['Admin panel', '/admin'], ['Find a doctor', '/doctors'], ['Email log', '/notifications']],
 };
 
@@ -54,7 +54,9 @@ export default function Navbar() {
         <div id="main-menu"
           className={`${open ? 'flex animate-drop md:animate-none' : 'hidden'} w-full flex-col gap-1 pb-2 pt-3 text-[15px] md:flex md:w-auto md:flex-row md:items-center md:pb-0 md:pt-0`}>
           {links.map(([label, to]) => (
-            <NavLink key={to} to={to} onClick={() => setOpen(false)} className={linkClass}>{label}</NavLink>
+            // end = exact match when another link is under this path (/front-desk vs /front-desk/book)
+            <NavLink key={to} to={to} end={links.some(([, other]) => other.startsWith(`${to}/`))}
+              onClick={() => setOpen(false)} className={linkClass}>{label}</NavLink>
           ))}
 
           {user ? (
