@@ -9,7 +9,7 @@ const LINKS = {
   patient: [['Find a doctor', '/doctors'], ['My appointments', '/my-appointments']],
   doctor: [['Today', '/doctor/today'], ['My schedule', '/doctor/schedule']],
   receptionist: [['Find a doctor', '/doctors'], ['Dashboard', '/dashboard'], ['Email log', '/notifications']],
-  admin: [['Find a doctor', '/doctors'], ['Dashboard', '/dashboard'], ['Email log', '/notifications']],
+  admin: [['Admin panel', '/admin'], ['Find a doctor', '/doctors'], ['Email log', '/notifications']],
 };
 
 function initials(name = '') {

@@ -1,4 +1,5 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { lazy } from 'react';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
@@ -13,20 +14,30 @@ import DoctorSchedule from './pages/DoctorSchedule';
 import DoctorToday from './pages/DoctorToday';
 import Notifications from './pages/Notifications';
 import NotFound from './pages/NotFound';
+import AdminLayout from './components/admin/AdminLayout';
+
+// Admin pages are only downloaded when an admin opens them (they include the chart library)
+const AdminReports = lazy(() => import('./pages/admin/AdminReports'));
+const AdminDepartments = lazy(() => import('./pages/admin/AdminDepartments'));
+const AdminDoctors = lazy(() => import('./pages/admin/AdminDoctors'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'));
 
 // Routes for each user story are added sprint by sprint:
 // Sprint 1: /register, /login, /doctors, /doctors/:id
 // Sprint 2: /book/:doctorId, /my-appointments
 // Sprint 3: /doctor/schedule, /doctor/today
-// Sprint 4: /admin/*, /front-desk
+// Sprint 4: /admin/* (reports, departments, doctors, users, activity), /front-desk
 export default function App() {
   const { pathname } = useLocation();
+  // admin tabs fade on their own (AdminLayout), so the whole admin panel counts as one page here
+  const pageKey = pathname.startsWith('/admin') ? '/admin' : pathname;
 
   return (
     <>
       <Navbar />
       {/* key = path, so each new page fades in */}
-      <div key={pathname} className="animate-fade">
+      <div key={pageKey} className="animate-fade">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -39,6 +50,14 @@ export default function App() {
           <Route path="/doctor/today" element={<ProtectedRoute roles={['doctor']}><DoctorToday /></ProtectedRoute>} />
           <Route path="/notifications" element={<ProtectedRoute roles={['admin', 'receptionist']}><Notifications /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminLayout /></ProtectedRoute>}>
+            <Route index element={<Navigate to="reports" replace />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="departments" element={<AdminDepartments />} />
+            <Route path="doctors" element={<AdminDoctors />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="activity" element={<AdminActivity />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>

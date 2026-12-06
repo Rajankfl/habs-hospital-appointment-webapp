@@ -1,5 +1,5 @@
 // Demo data: departments and doctors (US-02), doctor schedules, patients and a few bookings (US-03),
-// admin and receptionist accounts (US-08).
+// admin and receptionist accounts (US-08), past visits for the admin reports (US-09).
 // Run with: npm run seed   (safe to run more than once - it updates, never deletes)
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
@@ -168,8 +168,56 @@ async function seed() {
     );
   }
 
+  // Past visits over the last 7 days so the admin reports have numbers to show (US-09).
+  // The pattern is fixed, so running the seed again gives the same data.
+  // They belong to four extra patients, so Ram's and Gita's own history stays short for testing.
+  const pastPatients = [
+    { name: 'Bimala Gurung', email: 'bimala.past@example.com', phone: '9811100001' },
+    { name: 'Kopila Rai', email: 'kopila.past@example.com', phone: '9811100002' },
+    { name: 'Nabin Karki', email: 'nabin.past@example.com', phone: '9811100003' },
+    { name: 'Sarita Magar', email: 'sarita.past@example.com', phone: '9811100004' },
+  ];
+  const pastPatientIds = [];
+  for (const p of pastPatients) {
+    const user = await User.findOneAndUpdate(
+      { email: p.email },
+      { ...p, role: 'patient', isActive: true, $setOnInsert: { passwordHash: patientHash } },
+      { upsert: true, returnDocument: 'after' },
+    );
+    pastPatientIds.push(user._id);
+  }
+  const PAST_STATUSES = ['Completed', 'Completed', 'NoShow', 'Completed', 'Cancelled', 'Completed', 'Completed', 'NoShow', 'Completed'];
+  const activeDoctors = doctors.filter((d) => d.isActive !== false);
+  let pastCount = 0;
+  for (let day = 1; day <= 7; day++) {
+    const date = addDays(todayString(), -day);
+    for (const [d, doc] of activeDoctors.entries()) {
+      const visits = (d + day) % 3 + 1; // 1 to 3 visits per doctor per day
+      for (let v = 0; v < visits; v++) {
+        const n = pastCount++;
+        const reference = `HABS-${date.replaceAll('-', '')}-${String(8001 + d * 10 + v)}`;
+        await Appointment.findOneAndUpdate(
+          { reference },
+          {
+            reference,
+            patient: pastPatientIds[n % pastPatientIds.length],
+            doctor: doctorIds[doc.email],
+            date,
+            startTime: `15:${String(v * 20).padStart(2, '0')}`,
+            reason: 'Past visit (demo data)',
+            status: PAST_STATUSES[n % PAST_STATUSES.length],
+            bookedBy: pastPatientIds[n % pastPatientIds.length],
+            reminderSent: true,
+          },
+          { upsert: true },
+        );
+      }
+    }
+  }
+
   console.log(`Seeded ${departments.length} departments and ${doctors.length} doctors (1 inactive) with schedules.`);
   console.log(`Seeded ${patients.length} patients and ${demoBookings.length} bookings with Dr. Anita Sharma on ${bookingDate}.`);
+  console.log(`Seeded ${pastCount} past visits over the last 7 days for the reports (${pastPatients.length} extra patients).`);
   console.log(`Seeded ${staff.length} staff accounts (admin@example.com, reception@example.com).`);
   console.log(`Passwords - doctors: ${DOCTOR_PASSWORD}, patients: ${PATIENT_PASSWORD}, staff: ${STAFF_PASSWORD}`);
 }
