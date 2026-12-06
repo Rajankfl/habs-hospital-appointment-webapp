@@ -28,7 +28,7 @@ Agile Scrum course project · 1–7 December 2026 · 4 sprints
 | US-09 | F9 Admin Panel & Reports | Could | 8 | Sprint 4 | Rajan Kafle |
 | US-10 | F10 Receptionist Walk-in & Check-in | Could | 3 | Sprint 4 | Santosh Shrestha |
 
-The full stories with acceptance criteria are in [`docs/project-management`](docs/project-management) and on the Trello board.
+The full stories with acceptance criteria are on the Trello board.
 
 ## Sprints
 | Sprint | Dates | Stories | Goal |
@@ -68,11 +68,6 @@ server/                 Node.js + Express REST API
   src/middleware/       JWT auth, role guard, validation
   src/services/         Email and slot logic
   src/jobs/             node-cron reminder job
-docs/
-  project-management/   Product backlog, sprint plan, Gantt, burndown, Trello guide
-  requirements/         Requirements, stakeholder analysis, technical design
-  design/               draw.io UML, architecture and deployment diagrams (+ PNG)
-  testing/              Test cases and usability test plan
 ```
 
 ## Running locally
